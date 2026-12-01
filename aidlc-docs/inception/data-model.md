@@ -1,6 +1,6 @@
 # Data Model — Testimonials (Inception)
 
-Status: **Draft — awaiting approval**. EF Core 10 + SQL Server. Identity tables (`AspNet*`) are managed by
+Status: **Approved 2026-12-01**. EF Core 10 + SQL Server. Identity tables (`AspNet*`) are managed by
 ASP.NET Core Identity and are not repeated here, except where we extend them.
 
 ## ER diagram
@@ -42,7 +42,7 @@ erDiagram
     SpaceField {
         int Id PK
         int SpaceId FK
-        string Key "Name | Email | Company | SocialLink | Photo"
+        string Key "Name | Email | JobTitle | Company | SocialLink | Photo"
         bool Enabled
         bool Required
         int SortOrder
@@ -54,6 +54,7 @@ erDiagram
         int Rating "nullable, 1-5"
         string CustomerName
         string CustomerEmail
+        string JobTitle "nullable"
         string Company "nullable"
         string SocialUrl "nullable"
         string PhotoPath "nullable"
@@ -85,7 +86,7 @@ erDiagram
 | Rule | Where enforced |
 |---|---|
 | `Space.Slug` unique; generated from title, suffixed on clash | unique index + service |
-| Every space has 5 `SpaceField` rows; Name and Email always `Enabled = Required = true` | created with space; API rejects changes to locked fields |
+| Every space has 6 `SpaceField` rows; Name and Email always `Enabled = Required = true` | created with space; API rejects changes to locked fields |
 | `(SpaceId, Key)` unique in `SpaceField` | unique index |
 | `Rating` is null when the space doesn't collect ratings, else 1–5 | API validation |
 | Required fields on submission come from the space's `SpaceField` rows | API validation (not just client) |

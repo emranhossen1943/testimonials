@@ -1,0 +1,39 @@
+schema: spec-driven
+
+# Project context — constraints an agent cannot infer from the code.
+context: |
+  Product requirements: docs/PRD.md. Approved Inception specs: aidlc-docs/inception/
+  (requirements.md = FR/NFR ids, user-stories.md = US ids with acceptance criteria,
+  data-model.md, units-of-work.md = units U0-U7). Each OpenSpec change implements exactly one unit.
+  Stack is fixed: ASP.NET Core Web API on .NET 10 (controllers), EF Core 10 + SQL Server (LocalDB in dev),
+  ASP.NET Core Identity with cookie auth, React 19 + TypeScript + Vite in client/, Stripe via Stripe.net.
+  Microsoft.* packages must stay on the 10.0.x line (11.x targets .NET 11 and will not restore).
+  Development is on Windows; commands in docs and tasks use PowerShell syntax.
+  Out of scope for v1: video testimonials, AI features, social/review imports, teams, custom domains,
+  multiple paid plans, annual billing.
+
+rules:
+  proposal:
+    - Name the unit (U0-U7) and list the FR and US ids it covers, linking aidlc-docs/inception files
+    - State what is out of scope for this change
+  specs:
+    - One capability per product area (auth, spaces, submission, inbox, embed, dashboard, billing, foundation)
+    - Every scenario traces to an acceptance criterion from user-stories.md (cite the US id and AC number)
+  design:
+    - List new or changed EF entities and the migration name; list API endpoints with route, auth and DTOs
+    - Call out every place plan limits or ownership checks apply
+  tasks:
+    - Include API integration tests (xUnit + WebApplicationFactory) for each endpoint group
+    - End with verification tasks - build, tests, and a browser check of each acceptance criterion
+      recorded in the change folder as verification.md (pass/fail with evidence)
+    - Keep each task small enough to finish and check in one sitting
+
+operations:
+  apply:
+    guidance:
+      - Implement only what tasks.md says; record any deviation in design.md before continuing
+      - Never edit an applied EF migration; add a new one
+  archive:
+    guidance:
+      - Archive only after verification.md shows every acceptance criterion passing
+      - After archiving, update aidlc-docs/aidlc-state.md and append a line to aidlc-docs/audit.md

@@ -1,6 +1,7 @@
 # Units of Work — Testimonials (Inception)
 
-Status: **Draft — awaiting approval**. Each unit goes through Construction: plan → approve → implement → verify.
+Status: **Approved 2026-12-01**. Each unit is one **OpenSpec change** (`openspec/changes/u<N>-<name>/`):
+propose → approve → apply → verify → archive.
 
 ## Units
 | Unit | Scope | Stories | Depends on |
@@ -33,14 +34,15 @@ U4 and U6 run in the main session meanwhile.
 ## Agentic tooling plan (assignment needs at least two)
 | Tool | Use | Set up in |
 |---|---|---|
+| **OpenSpec** | Spec-driven plan for every unit: proposal, spec deltas, design, tasks; archived into `openspec/specs/` when verified | installed (Inception) |
 | **Subagents** | `Plan` agent drafts each unit's plan; an independent review subagent checks each unit's diff against its acceptance criteria before verification | every unit |
 | **Hook** | `PostToolUse` on edits: run `dotnet build` for `.cs` changes and `oxlint` for client changes, so errors surface right away | U0 |
-| **Skill** | Project skill `verify-unit`: runs build + tests, starts API and client, walks the unit's acceptance criteria in the browser, writes `verification.md` | U0 |
+| **Skills** | OpenSpec skills (`openspec-propose`, `-apply-change`, `-archive-change`, …) drive each unit; plus a project skill `verify-unit`: runs build + tests, starts API and client, walks the unit's acceptance criteria in the browser, writes `verification.md` | Inception / U0 |
 | **MCP (Playwright)** | Drives the UI checks in `verify-unit` and takes the screenshots needed for submission | U0 |
 
 ## Verification per unit
 1. `dotnet build` and `npm --prefix client run build` pass with no warnings.
 2. API integration tests for the unit pass (`dotnet test`).
 3. Each acceptance criterion from `user-stories.md` is checked in the browser and recorded in
-   `aidlc-docs/construction/<unit>/verification.md` (pass/fail + evidence/screenshot).
-4. Gaps are fixed and re-verified before the unit is marked done.
+   `openspec/changes/<change>/verification.md` (pass/fail + evidence/screenshot).
+4. Gaps are fixed and re-verified, then the change is archived and the unit marked done.
