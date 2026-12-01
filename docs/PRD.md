@@ -4,7 +4,7 @@
 |---|---|
 | **Product** | Testimonials (working name) — a minimal testimonial-collection SaaS |
 | **Reference product** | [testimonial.to](https://testimonial.to/) — features and flows only; own name, copy and visual design |
-| **Status** | Draft v1.0 — awaiting approval |
+| **Status** | Approved v1.0 (2026-12-01) |
 | **Last updated** | 2026-12-01 |
 | **Source** | Original brief: [`brief.md`](brief.md) |
 | **Detailed specs** | [`aidlc-docs/inception/`](../aidlc-docs/inception/) — requirements, user stories, data model, units of work |
@@ -80,7 +80,7 @@ IDs match [`requirements.md`](../aidlc-docs/inception/requirements.md), which ho
 | ID | Requirement | Priority |
 |---|---|---|
 | FR-2.1 | Create a space with **title**, **subtitle** and **ask** (the question customers answer) | P0 |
-| FR-2.2 | Fields: **Name** and **Email** always on and required; optional **Company**, **Social link**, **Profile photo**, each with a required toggle | P0 |
+| FR-2.2 | Fields: **Name** and **Email** always on and required; optional **Job title**, **Company**, **Social link**, **Profile photo**, each with a required toggle | P0 |
 | FR-2.3 | Toggle star rating (1–5) collection | P0 |
 | FR-2.4 | Choose one of 4 predefined themes for the public page | P0 |
 | FR-2.5 | Success page with the public link and a copy button | P0 |
@@ -167,6 +167,7 @@ IDs match [`requirements.md`](../aidlc-docs/inception/requirements.md), which ho
 | Frontend | React 19 + TypeScript + Vite |
 | Payments | Stripe Checkout, webhooks, Customer Portal (`Stripe.net`) |
 | Embed | Script loader + iframe served by the API |
+| Process | AI-DLC phases; each unit of work is an [OpenSpec](https://github.com/Fission-AI/OpenSpec) change (`openspec/`) |
 
 Data model: [`data-model.md`](../aidlc-docs/inception/data-model.md).
 
@@ -197,16 +198,16 @@ Detail: [`units-of-work.md`](../aidlc-docs/inception/units-of-work.md).
 
 ---
 
-## 10. Open questions
-| # | Question | Proposed answer |
+## 10. Decisions (resolved 2026-12-01)
+| # | Question | Decision |
 |---|---|---|
 | Q1 | "Missionary style" in the brief | **Masonry** layout |
 | Q2 | Pro billing interval | **Monthly** |
-| Q3 | What is the "wall of love"? | Testimonials marked with ♥, shown in embeds. Option: also a public page `/wall/{slug}` |
+| Q3 | What is the "wall of love"? | Testimonials marked with ♥, shown in embeds. No separate public wall page in v1 |
 | Q4 | "Social links" | One URL field |
-| Q5 | When a space hits its limit | Public form stops accepting. Alternative (as testimonial.to): keep accepting, lock extras until upgrade |
-| Q6 | Extra fields from the reference product | Option: add **Job title** as a predefined field |
-| Q7 | Product name | Working name "Testimonials" until decided |
+| Q5 | When a space hits its limit | Public form stops accepting new testimonials |
+| Q6 | Extra fields from the reference product | Add **Job title** as an optional predefined field |
+| Q7 | Product name | Working name "Testimonials" |
 
 ---
 

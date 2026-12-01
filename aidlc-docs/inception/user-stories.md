@@ -1,6 +1,6 @@
 # User Stories — Testimonials (Inception)
 
-Status: **Draft — awaiting approval**. Each story maps to requirements in `requirements.md` and to a unit
+Status: **Approved 2026-12-01**. Each story maps to requirements in `requirements.md` and to a unit
 in `units-of-work.md`. Acceptance criteria (AC) are what Construction verification checks.
 
 ## Auth (U1)
@@ -20,7 +20,7 @@ in `units-of-work.md`. Acceptance criteria (AC) are what Construction verificati
 ## Spaces (U2)
 **US-4 Create a space** — As a user, I want to set up a collection page. *(FR-2.1–2.5, FR-2.7)*
 - AC1 I enter title, subtitle, ask; Name and Email fields are shown as locked + required.
-- AC2 I can turn on Company, Social link, Photo, and mark each required or optional.
+- AC2 I can turn on Job title, Company, Social link, Photo, and mark each required or optional.
 - AC3 I can toggle rating collection and pick one of 4 themes, seeing a preview.
 - AC4 After saving, a success page shows the public link with a working copy button.
 

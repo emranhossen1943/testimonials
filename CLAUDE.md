@@ -21,6 +21,9 @@ dotnet ef database update --project src/Testimonials.Api
 npm --prefix client run dev      # client on :5173
 npm --prefix client run build
 npm --prefix client run lint
+openspec list                    # active changes (add --specs for specs)
+openspec validate <change>       # check a change's artifacts
+openspec show <change>           # view a change
 ```
 
 ## AI-DLC workflow (lightweight) — follow it on every task
@@ -28,12 +31,17 @@ Work moves through phases. **Never skip an approval gate.**
 
 1. **Inception** (once, then on scope changes) — `aidlc-docs/inception/`
    requirements → user stories → data model → units of work. Stop and get user approval.
-2. **Construction** (per unit of work) — `aidlc-docs/construction/<unit>/`
-   1. **Plan:** write `plan.md` (endpoints, entities, screens, tests, files to touch). Stop for approval.
-   2. **Implement:** only what the plan says. Note any deviation in the plan file.
-   3. **Verify:** build, tests, then a UI check of the unit's flow in the browser. Write `verification.md`
-      listing each acceptance criterion as pass/fail with evidence.
-   4. Fix gaps, re-verify, then mark the unit done in `aidlc-state.md`.
+2. **Construction** (per unit of work) — **one OpenSpec change per unit**, on its own branch
+   (`feature/u<N>-<name>`). OpenSpec CLI + skills are installed (`openspec/`, `.claude/skills/openspec-*`).
+   1. **Plan = `openspec-propose`:** creates `openspec/changes/u<N>-<name>/` with `proposal.md`, spec deltas,
+      `design.md`, `tasks.md`. Run `openspec validate <change>`. **Stop for approval.**
+   2. **Implement = `openspec-apply-change`:** work through `tasks.md`, ticking tasks off. Deviations go into
+      `design.md` (use `openspec-update-change` for plan changes).
+   3. **Verify:** build, tests, then a UI check of the unit's flow in the browser. Write
+      `openspec/changes/<change>/verification.md` listing each acceptance criterion as pass/fail with evidence.
+   4. Fix gaps, re-verify, then **`openspec-archive-change`** — this merges the spec deltas into
+      `openspec/specs/` (the living spec of how the system behaves). Mark the unit done in `aidlc-state.md`.
+   Project rules for OpenSpec artifacts live in `openspec/config.yaml`.
 3. **Operations** (end) — README, screenshots/recording, reflection.
 
 Bookkeeping, every session:

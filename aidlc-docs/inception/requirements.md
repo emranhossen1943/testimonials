@@ -1,6 +1,6 @@
 # Requirements — Testimonials (Inception)
 
-Status: **Draft — awaiting approval**. Source: `docs/brief.md`; product-level summary in `docs/PRD.md` + decisions in `../audit.md`.
+Status: **Approved 2026-12-01**. Source: `docs/brief.md`; product-level summary in `docs/PRD.md` + decisions in `../audit.md`.
 
 ## 1. Goal
 A minimal testimonial.to clone: collect testimonials through a shareable public page, manage them,
@@ -27,7 +27,7 @@ and display them on any website through an embed. Freemium with one paid plan.
 ### FR-2 Spaces
 - FR-2.1 Create a space: **title**, **subtitle**, **ask** (question/prompt shown to customers).
 - FR-2.2 Fields: **Name** and **Email** are always on and required (locked).
-  Optional predefined fields — **Company name**, **Social link**, **Profile photo** — each can be turned on,
+  Optional predefined fields — **Job title**, **Company name**, **Social link**, **Profile photo** — each can be turned on,
   and each turned-on field has a **required** toggle.
 - FR-2.3 **Collect rating** toggle (1–5 stars).
 - FR-2.4 **Theme**: pick one of 4 predefined themes (Light, Dark, Sunset, Ocean) for the public page.
@@ -48,11 +48,11 @@ and display them on any website through an embed. Freemium with one paid plan.
 
 ### FR-4 Inbox (per space)
 - FR-4.1 List testimonials, newest first, **favorites pinned on top**. Each card: submitter (name, email,
-  company, social link, photo), text, rating, consent, date.
+  job title, company, social link, photo), text, rating, consent, date.
 - FR-4.2 Actions per card: **Favorite** (star toggle), **Wall of love** (heart toggle), and a **⋯ menu**
   with **Edit**, **Hide from public / Unhide**, **Delete** (with confirm).
 - FR-4.3 Filters: All / Favorites / Wall of love / Hidden.
-- FR-4.4 Edit allows changing text, rating, name, company, social link.
+- FR-4.4 Edit allows changing text, rating, name, job title, company, social link.
 
 ### FR-5 Embed builder (per space)
 - FR-5.1 Options: layout **Masonry** or **Carousel**; **dark mode** on/off; **animation** (None, Fade, Slide);
@@ -101,9 +101,12 @@ and display them on any website through an embed. Freemium with one paid plan.
 Video testimonials, importing from social networks, team members, custom domains, multiple paid plans,
 annual billing, analytics beyond FR-6.
 
-## 6. Assumptions (please confirm or correct)
+## 6. Decisions (confirmed by the user 2026-12-01; PRD §10 Q1–Q7)
 - A1 "Missionary style" in the brief means **masonry** layout.
 - A2 Pro is billed **monthly**.
-- A3 "Wall of love" = the set of testimonials shown in embeds (no separate public wall page).
+- A3 "Wall of love" = the set of testimonials shown in embeds (no separate public wall page in v1).
 - A4 "Social links" = one URL field (e.g. LinkedIn or X profile).
 - A5 Front-end libraries: React Router, TanStack Query, Tailwind CSS, Recharts.
+- A6 At the plan limit the public form **stops accepting** testimonials (FR-3.7).
+- A7 **Job title** is an optional predefined field (FR-2.2).
+- A8 Working product name: "Testimonials".

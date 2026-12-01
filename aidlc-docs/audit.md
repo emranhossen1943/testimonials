@@ -15,3 +15,6 @@ Decisions, approvals and course corrections, newest last.
 | 2026-12-01 | Inception | User confirmed Stripe as the payment provider (already planned: Checkout, webhooks, Customer Portal — FR-7, U7). |
 | 2026-12-01 | Inception | Brief moved and renamed `Breaf.md` → `docs/PRD.md`; references updated. |
 | 2026-12-01 | Inception | User asked for a properly structured PRD. Original brief preserved as `docs/brief.md`; `docs/PRD.md` rewritten (overview, goals, personas, journeys, prioritised requirements, pricing, NFRs, tech, release plan, risks, open questions Q1–Q7). |
+| 2026-12-01 | Inception | Scaffold + Inception docs committed (`7e3a625`) and pushed to GitHub. |
+| 2026-12-01 | Inception | **User accepted all proposed answers Q1–Q7.** Q3: wall of love = embeds only. Q5: form stops at limit. Q6: Job title added as optional field (requirements, stories, data model, PRD updated). Inception **approved**. |
+| 2026-12-01 | Inception | User chose **OpenSpec** for the project. Installed `@fission-ai/openspec` 2.2.0 globally; `openspec init --tools claude --scope project` added skills in `.claude/skills/` (+ `.agents/skills/`) and `openspec/`. Workflow: one OpenSpec change per unit; project rules in `openspec/config.yaml`; CLAUDE.md updated. |
