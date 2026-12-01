@@ -1,0 +1,17 @@
+# AI-DLC Audit Log
+
+Decisions, approvals and course corrections, newest last.
+
+| Date | Phase | Entry |
+|---|---|---|
+| 2026-12-01 | Inception | Read product brief (`Breaf.md`). Gaps flagged: stack, billing interval, cancellation, limit behaviour, auth method, wall-of-love meaning. |
+| 2026-12-01 | Inception | User chose stack: ASP.NET Core Web API (.NET 10) + React; database SQL Server. |
+| 2026-12-01 | Inception | Workspace set up: solution, API with EF Core + Identity + Stripe.net, Vite React-TS client, `InitialIdentity` migration applied to LocalDB. Done before formal Inception — recorded here as workspace setup. |
+| 2026-12-01 | Inception | Course correction: EF Core/Identity 11.0.0 target .NET 11 only → pinned to 10.0.12. Transitive `System.Security.Cryptography.Pkcs` (via SqlClient) flagged vulnerable at 9.0.11 and 10.0.12 → pinned to 10.0.15; build now warning-free. |
+| 2026-12-01 | Inception | User chose auth features: registration, email verification, two-factor auth, passkeys, password confirmation. |
+| 2026-12-01 | Inception | User chose a lightweight AI-DLC workflow (own rules in `CLAUDE.md` + `aidlc-docs/`), not the AWS rule set. |
+| 2026-12-01 | Inception | Drafted requirements, user stories, data model, units of work. Assumptions A1–A5 proposed. **Awaiting approval.** |
+| 2026-12-01 | Inception | Compared scope with testimonial.to (home, pricing, features, widgets pages). Proposed 5 optional additions; awaiting user choice. |
+| 2026-12-01 | Inception | User confirmed Stripe as the payment provider (already planned: Checkout, webhooks, Customer Portal — FR-7, U7). |
+| 2026-12-01 | Inception | Brief moved and renamed `Breaf.md` → `docs/PRD.md`; references updated. |
+| 2026-12-01 | Inception | User asked for a properly structured PRD. Original brief preserved as `docs/brief.md`; `docs/PRD.md` rewritten (overview, goals, personas, journeys, prioritised requirements, pricing, NFRs, tech, release plan, risks, open questions Q1–Q7). |
