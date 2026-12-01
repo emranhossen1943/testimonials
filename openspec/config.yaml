@@ -2,9 +2,10 @@ schema: spec-driven
 
 # Project context — constraints an agent cannot infer from the code.
 context: |
-  Product requirements: docs/PRD.md. Approved Inception specs: aidlc-docs/inception/
-  (requirements.md = FR/NFR ids, user-stories.md = US ids with acceptance criteria,
-  data-model.md, units-of-work.md = units U0-U7). Each OpenSpec change implements exactly one unit.
+  Product requirements: docs/PRD.md. Data model (authoritative, with business rules): docs/data-model.md.
+  Approved Inception specs: aidlc-docs/inception/ (requirements.md = FR/NFR ids,
+  user-stories.md = US ids with acceptance criteria, units-of-work.md = units U0-U7).
+  Each OpenSpec change implements exactly one unit.
   Stack is fixed: ASP.NET Core Web API on .NET 10 (controllers), EF Core 10 + SQL Server (LocalDB in dev),
   ASP.NET Core Identity with cookie auth, React 19 + TypeScript + Vite in client/, Stripe via Stripe.net.
   Microsoft.* packages must stay on the 10.0.x line (11.x targets .NET 11 and will not restore).

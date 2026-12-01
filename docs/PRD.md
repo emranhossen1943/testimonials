@@ -7,7 +7,7 @@
 | **Status** | Approved v1.0 (2026-12-01) |
 | **Last updated** | 2026-12-01 |
 | **Source** | Original brief: [`brief.md`](brief.md) |
-| **Detailed specs** | [`aidlc-docs/inception/`](../aidlc-docs/inception/) — requirements, user stories, data model, units of work |
+| **Detailed specs** | [`data-model.md`](data-model.md) · [`aidlc-docs/inception/`](../aidlc-docs/inception/) — requirements, user stories, units of work |
 
 ---
 
@@ -169,7 +169,7 @@ IDs match [`requirements.md`](../aidlc-docs/inception/requirements.md), which ho
 | Embed | Script loader + iframe served by the API |
 | Process | AI-DLC phases; each unit of work is an [OpenSpec](https://github.com/Fission-AI/OpenSpec) change (`openspec/`) |
 
-Data model: [`data-model.md`](../aidlc-docs/inception/data-model.md).
+Data model: [`data-model.md`](data-model.md).
 
 ### 7.1 Dependencies
 Rule: Microsoft.* packages stay on the **10.0.x** line (11.x targets .NET 11). Versions below are the ones

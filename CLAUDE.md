@@ -2,7 +2,8 @@
 
 A minimal testimonial.to-style SaaS: users create **spaces**, share a public link, collect testimonials,
 manage them in an **inbox**, embed them on any website, and upgrade via **Stripe**.
-Product requirements: `docs/PRD.md` (original brief: `docs/brief.md`). Detailed, approved specs live in
+Product requirements: `docs/PRD.md` (original brief: `docs/brief.md`). Data model and its business rules:
+`docs/data-model.md` — entities and migrations must match it. Detailed, approved specs live in
 `aidlc-docs/inception/` — keep the PRD and those docs in sync; they win over the original brief.
 
 ## Stack
