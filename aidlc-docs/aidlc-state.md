@@ -8,7 +8,7 @@ then stop for approval.
 - [x] Workspace setup (solution, API, React client, LocalDB, Identity migration)
 - [x] Requirements — `inception/requirements.md`
 - [x] User stories — `inception/user-stories.md`
-- [x] Data model — `inception/data-model.md`
+- [x] Data model — `../docs/data-model.md` (v1.0, designed by interview, approved 2026-12-01)
 - [x] Units of work — `inception/units-of-work.md`
 - [x] PRD — `../docs/PRD.md`
 - [x] OpenSpec installed and configured — `../openspec/config.yaml`
