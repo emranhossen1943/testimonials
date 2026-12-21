@@ -24,6 +24,9 @@ function Plans({ billing }: { billing: Billing }) {
   const upgrade = useMutation({ mutationFn: () => openStripe('checkout'), onError })
   const manage = useMutation({ mutationFn: () => openStripe('portal'), onError })
 
+  // Stripe stopped trying to charge the card, but the subscription still exists. Upgrading would add a second one.
+  const isUnpaid = billing.plan === 'Free' && ['unpaid', 'paused'].includes(billing.subscriptionStatus ?? '')
+
   return (
     <div className="space-y-6">
       {!billing.isConfigured && (
@@ -40,6 +43,17 @@ function Plans({ billing }: { billing: Billing }) {
           </Button>
         </Subscription>
       )}
+      {isUnpaid && (
+        <Card className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 className="text-lg font-semibold">Your Pro subscription is on hold</h2>
+            <p className="mt-1 text-muted">The last payments didn't go through. Update your card to get Pro back.</p>
+          </div>
+          <Button look="secondary" busy={manage.isPending} disabled={!billing.isConfigured} onClick={() => manage.mutate()}>
+            Manage subscription
+          </Button>
+        </Card>
+      )}
       {billing.plan === 'Free' && billing.subscriptionStatus === 'canceled' && (
         <Notice title="Your Pro subscription has ended">
           Everything you collected is still here. You can add more once you're below the Free limits, or upgrade again.
@@ -48,7 +62,7 @@ function Plans({ billing }: { billing: Billing }) {
       <div className="grid gap-4 md:grid-cols-2">
         {billing.plans.map((plan) => (
           <PlanCard key={plan.name} plan={plan} isCurrent={plan.name === billing.plan}>
-            {plan.name === 'Pro' && billing.plan === 'Free' && (
+            {plan.name === 'Pro' && billing.plan === 'Free' && !isUnpaid && (
               <Button className="w-full" busy={upgrade.isPending} disabled={!billing.isConfigured} onClick={() => upgrade.mutate()}>
                 Upgrade to Pro
               </Button>

@@ -171,6 +171,8 @@ public class BillingTests(ApiFactory factory)
     {
         var (user, customer) = await SubscribedAsync();
         for (var i = 0; i < 4; i++) await user.CreateSpaceAsync();
+        var full = (await (await user.Http.GetAsync("/api/spaces")).ExpectJsonAsync())[0];
+        await factory.AddTestimonialsAsync(full.Id(), 101);
         Stripe.SetSubscription(customer, "canceled", await SubscriptionIdAsync(user));
         await (await SendAsync(Deleted, customer)).ExpectAsync(HttpStatusCode.OK);
 
@@ -178,6 +180,9 @@ public class BillingTests(ApiFactory factory)
         Assert.Equal(("Free", 3, 4), (plan.Text("name"), plan.GetProperty("spaceLimit").GetInt32(), plan.GetProperty("spacesUsed").GetInt32()));
         Assert.Equal(4, (await (await user.Http.GetAsync("/api/spaces")).ExpectJsonAsync()).GetArrayLength());
         await (await user.Http.PostAsJsonAsync("/api/spaces", SpaceData.Input())).ExpectCodeAsync(HttpStatusCode.Forbidden, "space_limit_reached");
+        await (await user.Http.SubmitAsync(full)).ExpectCodeAsync(HttpStatusCode.Conflict, "not_accepting");
+        var inbox = await (await user.Http.GetAsync($"/api/spaces/{full.Id()}/testimonials")).ExpectJsonAsync();
+        Assert.Equal(101, inbox.GetProperty("total").GetInt32());
     }
 
     [Fact]

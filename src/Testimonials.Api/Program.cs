@@ -28,7 +28,10 @@ if (builder.Environment.IsDevelopment())
 }
 else
 {
-    builder.Services.AddSingleton<IEmailSender, SmtpEmailSender>();
+    builder.Services.AddSingleton<SmtpEmailSender>();
+    builder.Services.AddSingleton<BackgroundEmailSender>();
+    builder.Services.AddSingleton<IEmailSender>(services => services.GetRequiredService<BackgroundEmailSender>());
+    builder.Services.AddHostedService(services => services.GetRequiredService<BackgroundEmailSender>());
 }
 
 builder.Services.AddScoped<PlanLimits>();

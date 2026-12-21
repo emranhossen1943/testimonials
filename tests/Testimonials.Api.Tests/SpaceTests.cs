@@ -49,8 +49,13 @@ public class SpaceTests(ApiFactory factory)
 
         await (await alice.Http.PutAsJsonAsync(url, SpaceData.Input(slug: second.Text("slug")))).ExpectAsync(HttpStatusCode.BadRequest);
         await (await alice.Http.PutAsJsonAsync(url, SpaceData.Input(slug: "Not A Link"))).ExpectAsync(HttpStatusCode.BadRequest);
+        await (await alice.Http.PutAsJsonAsync(url, SpaceData.Input(slug: ""))).ExpectAsync(HttpStatusCode.BadRequest);
         var custom = $"custom-{Guid.NewGuid():N}";
-        Assert.Equal(custom, (await (await alice.Http.PutAsJsonAsync(url, SpaceData.Input(slug: custom))).ExpectJsonAsync()).Text("slug"));
+        Assert.Equal(custom, (await (await alice.Http.PutAsJsonAsync(url, SpaceData.Input("Tea Party", slug: custom))).ExpectJsonAsync()).Text("slug"));
+
+        // The public page shows the change at once, and the old link is gone.
+        Assert.Equal("Tea Party", (await (await bilal.Http.GetAsync($"/api/public/spaces/{custom}")).ExpectJsonAsync()).Text("title"));
+        await (await bilal.Http.GetAsync($"/api/public/spaces/{first.Text("slug")}")).ExpectAsync(HttpStatusCode.NotFound);
     }
 
     [Fact]

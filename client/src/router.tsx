@@ -1,7 +1,7 @@
 import { createBrowserRouter, Navigate } from 'react-router'
 import { RequireUser } from './components/RequireUser'
 import { AccountPage } from './pages/AccountPage'
-import { ConfirmEmailPage } from './pages/auth/ConfirmEmailPage'
+import { ConfirmEmailChangePage, ConfirmEmailPage } from './pages/auth/ConfirmEmailPage'
 import { LoginPage } from './pages/auth/LoginPage'
 import { ForgotPasswordPage, ResetPasswordPage } from './pages/auth/PasswordResetPages'
 import { RegisterPage } from './pages/auth/RegisterPage'
@@ -21,6 +21,7 @@ export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
   { path: '/register', element: <RegisterPage /> },
   { path: '/confirm-email', element: <ConfirmEmailPage /> },
+  { path: '/confirm-email-change', element: <ConfirmEmailChangePage /> },
   { path: '/forgot-password', element: <ForgotPasswordPage /> },
   { path: '/reset-password', element: <ResetPasswordPage /> },
   {

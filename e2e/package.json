@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "test": "npm --prefix ../client run build && playwright test",
-    "check": "tsc -p ."
+    "check": "tsc -p .",
+    "demo": "npm --prefix ../client run build && playwright test -c playwright.demo.config.ts"
   },
   "devDependencies": {
     "@playwright/mcp": "0.0.87",

@@ -28,10 +28,14 @@ public static class TestExtensions
         await (await user.Http.PostAsJsonAsync("/api/auth/register", new { user.Email, TestUser.Password })).ExpectAsync(HttpStatusCode.NoContent);
         if (!confirm) return user;
 
-        await (await user.Http.PostAsJsonAsync("/api/auth/confirm-email", factory.Mailbox.LatestLink(user.Email))).ExpectAsync(HttpStatusCode.NoContent);
-        if (signIn) await (await user.LoginAsync()).ExpectAsync(HttpStatusCode.OK);
+        await (await user.Http.PostAsJsonAsync("/api/auth/confirm-email", factory.ConfirmationOf(user))).ExpectAsync(HttpStatusCode.NoContent);
+        if (!signIn) await user.Http.PostAsync("/api/auth/logout", null); // Confirming also signs in.
         return user;
     }
+
+    /// <summary>What the confirmation page sends: the code from the emailed link and the password.</summary>
+    public static Dictionary<string, string> ConfirmationOf(this ApiFactory factory, TestUser user, string password = TestUser.Password) =>
+        new(factory.Mailbox.LatestLink(user.Email)) { ["password"] = password };
 
     /// <summary>Checks the status and returns the body, which the failure message includes.</summary>
     public static async Task<string> ExpectAsync(this HttpResponseMessage response, HttpStatusCode status)

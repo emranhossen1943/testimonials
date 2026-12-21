@@ -35,9 +35,12 @@ public class PlanLimits(AppDbContext db)
     /// <summary>Whether the space has room. Call it inside a transaction, like <see cref="CanAddSpaceAsync"/>.</summary>
     public async Task<bool> CanAddTestimonialAsync(Space space, CancellationToken ct = default)
     {
-        await db.LockAsync($"testimonials:{space.Id}", ct);
-        return await HasRoomForTestimonialAsync(space, ct);
+        await db.LockAsync(TestimonialLock(space.Id), ct);
+        return await db.Spaces.AnyAsync(s => s.Id == space.Id, ct) // It may have been deleted while we waited.
+            && await HasRoomForTestimonialAsync(space, ct);
     }
+
+    public static string TestimonialLock(int spaceId) => $"testimonials:{spaceId}";
 
     /// <summary>For showing whether a space accepts testimonials. Doesn't reserve a place.</summary>
     public async Task<bool> HasRoomForTestimonialAsync(Space space, CancellationToken ct = default)
