@@ -26,6 +26,7 @@ export const SpacesIcon = () => <Icon><path d="M4 5h16v11H11l-5 4v-4H4z" /></Ico
 export const BillingIcon = () => <Icon><path d="M3 6h18v12H3zM3 10h18M7 15h3" /></Icon>
 export const AccountIcon = () => <Icon><circle cx="12" cy="8" r="4" /><path d="M4 21c1-4 4-6 8-6s7 2 8 6" /></Icon>
 export const MoreIcon = () => <Icon strokeWidth="2.600"><path d="M5 12h.01M12 12h.01M19 12h.01" /></Icon>
+export const ChevronIcon = ({ left = false }: { left?: boolean }) => <Icon><path d={left ? 'm15 5-7 7 7 7' : 'm9 5 7 7-7 7'} /></Icon>
 
 export const StarIcon = ({ filled = false }: { filled?: boolean }) => (
   <Icon fill={filled ? 'currentColor' : 'none'}>

@@ -1,25 +1,10 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { StrictMode } from 'react'
+import { StrictMode, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { RouterProvider } from 'react-router'
-import { ApiError } from './api/client'
 import './index.css'
-import { router } from './router'
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 10_000,
-      // Repeating a request the API refused (4xx) can't help.
-      retry: (failures, error) => failures < 2 && !(error instanceof ApiError && error.status >= 400 && error.status < 500),
-    },
-  },
-})
+const render = (page: ReactNode) => createRoot(document.getElementById('root')!).render(<StrictMode>{page}</StrictMode>)
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>
-  </StrictMode>,
-)
+// Embeds load on other people's websites, so they get only the widget and not the whole app.
+const embed = /^\/embed\/([^/]+)\/?$/i.exec(window.location.pathname)
+if (embed) void import('./pages/EmbedPage').then(({ EmbedPage }) => render(<EmbedPage id={embed[1]} />))
+else void import('./App').then(({ App }) => render(<App />))

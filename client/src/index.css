@@ -19,6 +19,22 @@
   --color-danger-soft: #fdecea;
   --color-notice: #7a4d00;
   --color-notice-soft: #fff4dc;
+
+  --animate-embed-fade: embed-fade 0.7s ease-out backwards;
+  --animate-embed-slide: embed-slide 0.6s ease-out backwards;
+
+  @keyframes embed-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes embed-slide {
+    from {
+      opacity: 0;
+      transform: translateY(1.5rem);
+    }
+  }
 }
 
 @layer base {

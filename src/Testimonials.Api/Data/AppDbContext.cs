@@ -9,6 +9,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, TimeProvider t
 {
     public DbSet<Space> Spaces => Set<Space>();
     public DbSet<Testimonial> Testimonials => Set<Testimonial>();
+    public DbSet<EmbedWidget> EmbedWidgets => Set<EmbedWidget>();
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configuration)
@@ -16,6 +17,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, TimeProvider t
         configuration.Properties<DateTime>().HaveConversion<UtcConverter>();
         configuration.Properties<Theme>().HaveConversion<string>().HaveMaxLength(20).AreUnicode(false);
         configuration.Properties<FieldSetting>().HaveConversion<string>().HaveMaxLength(20).AreUnicode(false);
+        configuration.Properties<WidgetLayout>().HaveConversion<string>().HaveMaxLength(20).AreUnicode(false);
+        configuration.Properties<WidgetAnimation>().HaveConversion<string>().HaveMaxLength(20).AreUnicode(false);
     }
 
     protected override void OnModelCreating(ModelBuilder builder)

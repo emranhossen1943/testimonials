@@ -7,6 +7,7 @@ import { defineConfig, devices } from '@playwright/test'
 // E2E_OFFSET lets several worktrees run the suite at the same time.
 const offset = Number(process.env.E2E_OFFSET ?? 0)
 export const ports = { api: 5104 + offset, client: 5273 + offset, clientWithoutApi: 5373 + offset, stripe: 5473 + offset, host: 5573 + offset }
+export const databaseName = `Testimonials_E2E${offset || ''}`
 
 const api = `http://localhost:${ports.api}`
 const client = `http://localhost:${ports.client}`
@@ -28,7 +29,7 @@ export default defineConfig({
         ASPNETCORE_ENVIRONMENT: 'Development',
         ASPNETCORE_URLS: api,
         ConnectionStrings__Default:
-          `Server=(localdb)\\MSSQLLocalDB;Database=Testimonials_E2E${offset || ''};Trusted_Connection=True`,
+          `Server=(localdb)\\MSSQLLocalDB;Database=${databaseName};Trusted_Connection=True`,
         App__BaseUrl: client,
         Uploads__Path: '../../artifacts/e2e-uploads',
         RateLimits__EmailsPerMinute: '1000',
