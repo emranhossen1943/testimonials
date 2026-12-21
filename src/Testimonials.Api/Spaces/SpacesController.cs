@@ -90,7 +90,7 @@ public class SpacesController(AppDbContext db, PlanLimits limits, IPhotoStorage 
         if (await OwnSpaces.FirstOrDefaultAsync(s => s.Id == id, ct) is not { } space) return NotFound();
         var photoKeys = await db.Testimonials.Where(t => t.SpaceId == id && t.PhotoKey != null).Select(t => t.PhotoKey).ToListAsync(ct);
         db.Spaces.Remove(space);
-        await db.SaveChangesAsync(ct); // Testimonials go with it.
+        await db.SaveChangesAsync(ct); // Testimonials and widgets go with it.
         photoKeys.ForEach(photos.Delete);
         return NoContent();
     }
