@@ -15,7 +15,7 @@ You need the [.NET 10 SDK](https://dotnet.microsoft.com/download) or newer, [Nod
 with Visual Studio or [SQL Server Express](https://learn.microsoft.com/sql/database-engine/configure-windows/sql-server-express-localdb). Commands are PowerShell, run from the repo root.
 
 ```powershell
-npm --prefix client install
+npm --prefix client ci
 dotnet run --project src/Testimonials.Api --launch-profile http
 ```
 
@@ -52,7 +52,7 @@ The tests always use LocalDB.
 
 ```powershell
 dotnet test Testimonials.slnx      # 98 API tests against a real, temporary SQL Server database
-npm --prefix e2e install           # once
+npm --prefix e2e ci                # once
 npm --prefix e2e test              # 30 browser tests in Chrome, with their own database and a fake Stripe server
 ```
 

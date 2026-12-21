@@ -15,7 +15,7 @@ Product requirements: `docs/PRD.md` (original brief: `docs/brief.md`). Data mode
 ## Commands (run from repo root)
 ```powershell
 dotnet tool restore               # once per clone: installs the pinned dotnet-ef
-npm --prefix client install       # once per clone
+npm --prefix client ci            # once per clone
 dotnet build Testimonials.slnx
 dotnet run --project src/Testimonials.Api --launch-profile http   # API on :5004
 dotnet test Testimonials.slnx                                      # needs LocalDB; uses its own temporary database
@@ -24,7 +24,7 @@ dotnet ef database update --project src/Testimonials.Api
 npm --prefix client run dev      # client on :5173
 npm --prefix client run build
 npm --prefix client run lint
-npm --prefix e2e test            # browser tests: own ports, database and fake Stripe; needs `npm --prefix e2e install` once
+npm --prefix e2e test            # browser tests: own ports, database and fake Stripe; needs `npm --prefix e2e ci` once
 openspec list                    # active changes (add --specs for specs)
 openspec validate <change>       # check a change's artifacts
 openspec show <change>           # view a change
