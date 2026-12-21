@@ -5,6 +5,7 @@ using Testimonials.Api.Auth;
 using Testimonials.Api.Data;
 using Testimonials.Api.Infrastructure;
 using Testimonials.Api.Plans;
+using Testimonials.Api.Submissions;
 
 namespace Testimonials.Api.Spaces;
 
@@ -31,7 +32,7 @@ public record SpaceDto(
 
 [ApiController]
 [Route("api/spaces")]
-public class SpacesController(AppDbContext db, PlanLimits limits) : ControllerBase
+public class SpacesController(AppDbContext db, PlanLimits limits, IPhotoStorage photos) : ControllerBase
 {
     private IQueryable<Space> OwnSpaces
     {
@@ -87,8 +88,10 @@ public class SpacesController(AppDbContext db, PlanLimits limits) : ControllerBa
     public async Task<IActionResult> Delete(int id, CancellationToken ct)
     {
         if (await OwnSpaces.FirstOrDefaultAsync(s => s.Id == id, ct) is not { } space) return NotFound();
+        var photoKeys = await db.Testimonials.Where(t => t.SpaceId == id && t.PhotoKey != null).Select(t => t.PhotoKey).ToListAsync(ct);
         db.Spaces.Remove(space);
-        await db.SaveChangesAsync(ct);
+        await db.SaveChangesAsync(ct); // Testimonials go with it.
+        photoKeys.ForEach(photos.Delete);
         return NoContent();
     }
 

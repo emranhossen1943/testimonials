@@ -23,6 +23,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     public TestMailbox Mailbox { get; } = new();
     public TestClock Clock { get; } = new();
+    public string UploadsPath { get; } = Path.Combine(Path.GetTempPath(), $"testimonials-test-{Guid.NewGuid():N}");
     public string DatabaseName { get; } = $"{DatabasePrefix}{Guid.NewGuid():N}";
 
     public async ValueTask InitializeAsync()
@@ -40,6 +41,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.EnsureDeletedAsync();
         }
 
+        if (Directory.Exists(UploadsPath)) Directory.Delete(UploadsPath, recursive: true);
         await base.DisposeAsync();
     }
 
@@ -48,6 +50,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:Default", $"{ServerConnection}Database={DatabaseName}");
         builder.UseSetting("RateLimits:EmailsPerMinute", "100000");
+        builder.UseSetting("RateLimits:SubmissionsPerMinute", "100000");
+        builder.UseSetting("Uploads:Path", UploadsPath);
 
         builder.ConfigureTestServices(services =>
         {

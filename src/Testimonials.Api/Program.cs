@@ -5,6 +5,7 @@ using Testimonials.Api.Data;
 using Testimonials.Api.Email;
 using Testimonials.Api.Infrastructure;
 using Testimonials.Api.Plans;
+using Testimonials.Api.Submissions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -29,6 +30,7 @@ else
 }
 
 builder.Services.AddScoped<PlanLimits>();
+builder.Services.AddSingleton<IPhotoStorage, DiskPhotoStorage>();
 
 builder.Services.AddControllers().AddJsonOptions(options =>
     options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));

@@ -8,6 +8,7 @@ namespace Testimonials.Api.Data;
 public class AppDbContext(DbContextOptions<AppDbContext> options, TimeProvider time) : IdentityDbContext<AppUser>(options)
 {
     public DbSet<Space> Spaces => Set<Space>();
+    public DbSet<Testimonial> Testimonials => Set<Testimonial>();
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configuration)
