@@ -9,6 +9,7 @@ import { BillingPage } from './pages/BillingPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { PublicSpacePage } from './pages/PublicSpacePage'
+import { InboxPage } from './pages/spaces/InboxPage'
 import { EditSpacePage, NewSpacePage, SpaceCreatedPage } from './pages/spaces/SpacePages'
 import { SpacesPage } from './pages/SpacesPage'
 
@@ -27,6 +28,7 @@ export const router = createBrowserRouter([
       { path: '/spaces', element: <SpacesPage /> },
       { path: '/spaces/new', element: <NewSpacePage /> },
       { path: '/spaces/:id/created', element: <SpaceCreatedPage /> },
+      { path: '/spaces/:id/inbox', element: <InboxPage /> },
       { path: '/spaces/:id/edit', element: <EditSpacePage /> },
       { path: '/billing', element: <BillingPage /> },
       { path: '/account', element: <AccountPage /> },

@@ -65,8 +65,8 @@ public class SubmissionsController(AppDbContext db, PlanLimits limits, IPhotoSto
             ConsentToShare = form.ConsentToShare,
         };
         if (space.CollectRating && form.Rating is null) ModelState.AddModelError(nameof(form.Rating), "Choose 1 to 5 stars.");
-        if (testimonial.SocialUrl is { } url && !IsWebAddress(url))
-            ModelState.AddModelError(nameof(form.SocialUrl), "Enter a full address that starts with https://.");
+        if (testimonial.SocialUrl is { } url && !WebAddress.IsValid(url))
+            ModelState.AddModelError(nameof(form.SocialUrl), WebAddress.Message);
 
         var photo = space.PhotoField == FieldSetting.Off ? null : form.Photo;
         if (photo is null && space.PhotoField == FieldSetting.Required) ModelState.AddModelError(nameof(form.Photo), "Add your photo.");
@@ -110,8 +110,4 @@ public class SubmissionsController(AppDbContext db, PlanLimits limits, IPhotoSto
         if (setting == FieldSetting.Required) ModelState.AddModelError(field, message);
         return null;
     }
-
-    // Anything else, such as javascript:, would run when someone clicks the link.
-    private static bool IsWebAddress(string url) =>
-        Uri.TryCreate(url, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp);
 }

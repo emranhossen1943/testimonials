@@ -28,6 +28,19 @@ public static class SpaceData
         return await action(scope.ServiceProvider.GetRequiredService<AppDbContext>());
     }
 
+    /// <summary>Adds testimonials directly, optionally changing each one.</summary>
+    public static Task AddTestimonialsAsync(this ApiFactory factory, int spaceId, int count, Action<Testimonial, int>? change = null) =>
+        factory.WithDbAsync(db =>
+        {
+            for (var i = 0; i < count; i++)
+            {
+                var testimonial = new Testimonial { SpaceId = spaceId, Text = "Great", CustomerName = $"Customer {i}", CustomerEmail = $"c{i}@mail.example" };
+                change?.Invoke(testimonial, i);
+                db.Testimonials.Add(testimonial);
+            }
+            return db.SaveChangesAsync();
+        });
+
     public static Task SubscribeAsync(this ApiFactory factory, TestUser user, string status = "active") =>
         factory.WithDbAsync(db =>
         {

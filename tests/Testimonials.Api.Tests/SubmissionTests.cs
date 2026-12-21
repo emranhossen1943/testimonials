@@ -13,13 +13,6 @@ public class SubmissionTests(ApiFactory factory)
     private Task<Testimonial[]> StoredAsync(int spaceId) =>
         factory.WithDbAsync(db => db.Testimonials.AsNoTracking().Where(t => t.SpaceId == spaceId).ToArrayAsync());
 
-    private Task FillAsync(int spaceId, int count) => factory.WithDbAsync(db =>
-    {
-        db.Testimonials.AddRange(Enumerable.Range(0, count).Select(i =>
-            new Testimonial { SpaceId = spaceId, Text = "Great", CustomerName = $"Customer {i}", CustomerEmail = $"c{i}@mail.example" }));
-        return db.SaveChangesAsync();
-    });
-
     [Fact]
     public async Task US6_Anyone_can_open_the_page_and_submit()
     {
@@ -106,7 +99,7 @@ public class SubmissionTests(ApiFactory factory)
     {
         var owner = await factory.RegisterAsync();
         var space = await owner.CreateSpaceAsync();
-        await FillAsync(space.Id(), 99);
+        await factory.AddTestimonialsAsync(space.Id(), 99);
         using var customer = factory.CreateClient();
 
         var responses = await Task.WhenAll(Enumerable.Range(0, 6).Select(_ => customer.SubmitAsync(space)));
