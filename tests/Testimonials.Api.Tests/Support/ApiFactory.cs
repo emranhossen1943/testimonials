@@ -5,8 +5,9 @@ using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Testimonials.Api.Data;
+using Testimonials.Api.Email;
 
-namespace Testimonials.Api.Tests;
+namespace Testimonials.Api.Tests.Support;
 
 /// <summary>
 /// Runs the API in memory against its own LocalDB database, which is created from the real migrations
@@ -17,6 +18,11 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     private const string ServerConnection = @"Server=(localdb)\MSSQLLocalDB;Trusted_Connection=True;";
     private const string DatabasePrefix = "Testimonials_Test_";
 
+    // Sign-in cookies are only sent over https outside development.
+    public ApiFactory() => ClientOptions.BaseAddress = new Uri("https://localhost");
+
+    public TestMailbox Mailbox { get; } = new();
+    public TestClock Clock { get; } = new();
     public string DatabaseName { get; } = $"{DatabasePrefix}{Guid.NewGuid():N}";
 
     public async ValueTask InitializeAsync()
@@ -41,10 +47,21 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:Default", $"{ServerConnection}Database={DatabaseName}");
+        builder.UseSetting("RateLimits:EmailsPerMinute", "100000");
 
-        // Makes controllers that exist only in this test project reachable.
         builder.ConfigureTestServices(services =>
-            services.AddControllers().AddApplicationPart(typeof(ApiFactory).Assembly));
+        {
+            services.AddSingleton<IEmailSender>(Mailbox);
+            services.AddSingleton<TimeProvider>(Clock);
+            // Makes controllers that exist only in this test project reachable.
+            services.AddControllers().AddApplicationPart(typeof(ApiFactory).Assembly);
+        });
+    }
+
+    protected override void ConfigureClient(HttpClient client)
+    {
+        base.ConfigureClient(client);
+        client.DefaultRequestHeaders.Accept.ParseAdd("application/json");
     }
 
     /// <summary>Removes databases left by crashed runs. Only those over a day old, so parallel runs are safe.</summary>

@@ -1,15 +1,30 @@
 using Microsoft.EntityFrameworkCore;
+using Testimonials.Api.Auth;
 using Testimonials.Api.Data;
+using Testimonials.Api.Email;
+using Testimonials.Api.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
 
+builder.Services.Configure<AppOptions>(builder.Configuration.GetSection("App"));
+builder.Services.Configure<SmtpOptions>(builder.Configuration.GetSection("Smtp"));
+
+builder.AddAppAuth();
 builder.Services.AddAuthorization();
-builder.Services
-    .AddIdentityApiEndpoints<AppUser>()
-    .AddEntityFrameworkStores<AppDbContext>();
+builder.Services.AddRateLimits(builder.Configuration);
+
+if (builder.Environment.IsDevelopment())
+{
+    builder.Services.AddSingleton<DevelopmentEmailSender>();
+    builder.Services.AddSingleton<IEmailSender>(services => services.GetRequiredService<DevelopmentEmailSender>());
+}
+else
+{
+    builder.Services.AddSingleton<IEmailSender, SmtpEmailSender>();
+}
 
 builder.Services.AddControllers();
 builder.Services.AddProblemDetails();
@@ -20,6 +35,7 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.MapGet("/api/dev/emails", (string? to, DevelopmentEmailSender emails) => emails.Latest(to));
 
     // One command is enough to run the app locally: the database is created or updated on start.
     await using var scope = app.Services.CreateAsyncScope();
@@ -37,8 +53,9 @@ app.UseStatusCodePages();
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
-app.MapGroup("/api/auth").MapIdentityApi<AppUser>();
-app.MapControllers();
+// Controllers need a signed-in user unless they opt out with [AllowAnonymous].
+app.MapControllers().RequireAuthorization();
 
 app.Run();
