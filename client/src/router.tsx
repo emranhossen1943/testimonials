@@ -8,6 +8,7 @@ import { RegisterPage } from './pages/auth/RegisterPage'
 import { BillingPage } from './pages/BillingPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { EditSpacePage, NewSpacePage, SpaceCreatedPage } from './pages/spaces/SpacePages'
 import { SpacesPage } from './pages/SpacesPage'
 
 export const router = createBrowserRouter([
@@ -22,6 +23,9 @@ export const router = createBrowserRouter([
     children: [
       { path: '/dashboard', element: <DashboardPage /> },
       { path: '/spaces', element: <SpacesPage /> },
+      { path: '/spaces/new', element: <NewSpacePage /> },
+      { path: '/spaces/:id/created', element: <SpaceCreatedPage /> },
+      { path: '/spaces/:id/edit', element: <EditSpacePage /> },
       { path: '/billing', element: <BillingPage /> },
       { path: '/account', element: <AccountPage /> },
     ],

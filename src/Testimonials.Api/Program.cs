@@ -1,8 +1,10 @@
+using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using Testimonials.Api.Auth;
 using Testimonials.Api.Data;
 using Testimonials.Api.Email;
 using Testimonials.Api.Infrastructure;
+using Testimonials.Api.Plans;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -26,7 +28,10 @@ else
     builder.Services.AddSingleton<IEmailSender, SmtpEmailSender>();
 }
 
-builder.Services.AddControllers();
+builder.Services.AddScoped<PlanLimits>();
+
+builder.Services.AddControllers().AddJsonOptions(options =>
+    options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 

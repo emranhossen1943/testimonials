@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router'
 import { api } from '../api/client'
@@ -14,14 +14,10 @@ const links = [
 ]
 
 export function AppLayout({ email }: { email?: string }) {
-  const queryClient = useQueryClient()
   const signOut = useMutation({
     mutationFn: () => api('/api/auth/logout', 'POST'),
-    onSuccess: () => {
-      // A full load, so nothing of this account stays in memory.
-      queryClient.clear()
-      window.location.assign('/login')
-    },
+    // A full load, so nothing of this account stays in memory.
+    onSuccess: () => window.location.assign('/login'),
   })
   const [menuOpen, setMenuOpen] = useState(false)
   const closeMenu = () => setMenuOpen(false)
