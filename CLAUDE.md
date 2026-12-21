@@ -24,6 +24,7 @@ dotnet ef database update --project src/Testimonials.Api
 npm --prefix client run dev      # client on :5173
 npm --prefix client run build
 npm --prefix client run lint
+npm --prefix e2e test            # browser tests: own ports, database and fake Stripe; needs `npm --prefix e2e install` once
 openspec list                    # active changes (add --specs for specs)
 openspec validate <change>       # check a change's artifacts
 openspec show <change>           # view a change
@@ -65,4 +66,7 @@ Bookkeeping, every session:
 - Secrets (Stripe keys, SMTP) go in `dotnet user-secrets`, never in `appsettings*.json` or git.
 - Schema changes only through EF migrations; never edit an applied migration.
 - Keep the client typed: API types in `client/src/api/`. No `any`.
+- Limits are checked under `AppDbContext.LockAsync`, inside a transaction, so parallel requests can't pass them.
+- API errors the client reacts to carry a `code` (`this.Fail(...)`); field errors use `this.Invalid(...)`.
+- Merge a unit only after its API and browser tests pass; don't chain the merge after a test command that may fail.
 - Small, focused commits per unit step; message says which unit (e.g. `U3: public submission form`).
