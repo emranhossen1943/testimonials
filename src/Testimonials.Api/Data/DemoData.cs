@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Testimonials.Api.Spaces;
 
 namespace Testimonials.Api.Data;
 
@@ -95,6 +96,8 @@ public static class DemoData
 
     private static async Task AddSpaceAsync(AppDbContext db, Space space, Quote[] quotes)
     {
+        // Someone may already use the link.
+        space.Slug = Slug.MakeUnique(space.Slug, await db.Spaces.Select(s => s.Slug).ToHashSetAsync());
         db.Spaces.Add(space);
         await db.SaveChangesAsync();
         db.Testimonials.AddRange(quotes.Select((quote, i) => new Testimonial
