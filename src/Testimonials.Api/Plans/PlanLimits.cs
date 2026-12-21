@@ -1,0 +1,31 @@
+using Microsoft.EntityFrameworkCore;
+using Testimonials.Api.Data;
+
+namespace Testimonials.Api.Plans;
+
+public record Plan(string Name, int SpaceLimit, int TestimonialLimit)
+{
+    public static readonly Plan Free = new("Free", 3, 100);
+    public static readonly Plan Pro = new("Pro", 25, 1000);
+}
+
+/// <summary>The only place that decides which plan someone is on and what it allows.</summary>
+public class PlanLimits(AppDbContext db)
+{
+    // past_due keeps access while Stripe retries the payment.
+    private static readonly string[] ProStatuses = ["active", "trialing", "past_due"];
+
+    public async Task<Plan> GetPlanAsync(string userId, CancellationToken ct = default) =>
+        await db.Subscriptions.AnyAsync(s => s.UserId == userId && ProStatuses.Contains(s.Status), ct) ? Plan.Pro : Plan.Free;
+
+    /// <summary>
+    /// Whether the owner can add a space. Call it inside a transaction: it makes other requests from
+    /// this owner wait, so parallel requests can't pass the limit together.
+    /// </summary>
+    public async Task<bool> CanAddSpaceAsync(string userId, CancellationToken ct = default)
+    {
+        await db.LockAsync($"spaces:{userId}", ct);
+        var plan = await GetPlanAsync(userId, ct);
+        return await db.Spaces.CountAsync(s => s.OwnerId == userId, ct) < plan.SpaceLimit;
+    }
+}
