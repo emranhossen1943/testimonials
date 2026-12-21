@@ -140,6 +140,8 @@ public class AuthTests(ApiFactory factory)
     [InlineData("/api/account")]
     [InlineData("/api/spaces")]
     [InlineData("/api/plan")]
+    [InlineData("/api/dashboard")]
+    [InlineData("/api/spaces/1/testimonials")]
     public async Task Owner_endpoints_refuse_anonymous_people(string url)
     {
         using var anonymous = factory.CreateClient();
