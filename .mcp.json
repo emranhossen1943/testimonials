@@ -1,8 +1,8 @@
 {
   "mcpServers": {
     "playwright": {
-      "command": "cmd",
-      "args": ["/c", "npx", "-y", "@playwright/mcp@0.0.86", "--browser", "chrome", "--isolated", "--output-dir", "artifacts/playwright"]
+      "command": "node",
+      "args": ["e2e/node_modules/@playwright/mcp/cli.js", "--browser", "chrome", "--isolated", "--output-dir", "artifacts/playwright"]
     }
   }
 }

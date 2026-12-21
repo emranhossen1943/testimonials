@@ -27,3 +27,4 @@ Decisions, approvals and course corrections, newest last.
 | 2026-12-07 | Construction | **User approved the U0 plan.** Implementation started. |
 | 2026-12-07 | Construction | User asked to pause automatic PR reviews. Disabled the "Claude PR Review" workflow in GitHub Actions (file unchanged; re-enable it there). `@claude` mentions stay on. |
 | 2026-12-21 | Construction | User asked to complete the whole assignment without further questions. **Per-unit approval stops are waived**; every unit still gets a written plan, tests and verification. Units are merged to `main` with merge commits. |
+| 2026-12-07 | Inception | User expected Claude to review PRs automatically; `claude.yml` only answers `@claude` mentions. Added `.github/workflows/claude-review.yml` to review each non-draft PR when opened or updated. |

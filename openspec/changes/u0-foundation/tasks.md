@@ -6,7 +6,7 @@
 - [x] 1.2 Add `.claude/hooks/check-edit.mjs` and register it in `.claude/settings.json`, keeping the attribution settings; verify by piping sample hook input that a broken `.cs` file and a lint error each exit 2 with the error shown, and that a valid file and a `.md` file exit 0
 - [x] 1.3 Verify the hook's build succeeds while the API is running
 - [x] 1.4 Add `.mcp.json` with the Playwright MCP server; verify the configured command starts and that `claude mcp list` shows the server
-- [ ] 1.5 Write `.claude/skills/verify-unit/SKILL.md` as described in design decision 10; verify each command in it runs as written
+- [x] 1.5 Write `.claude/skills/verify-unit/SKILL.md` as described in design decision 10; verify each command in it runs as written
 - [x] 1.6 Add `dotnet tool restore`, the hook, the skill and the MCP server to `CLAUDE.md`; verify the commands run as written
 
 ## 2. API tests and error handling
@@ -19,12 +19,12 @@
 
 ## 3. Client foundation
 
-- [ ] 3.1 Install `react-router`, `@tanstack/react-query`, `tailwindcss` and `@tailwindcss/vite`, and set up the Tailwind plugin and theme tokens; verify `npm --prefix client run build` passes
-- [ ] 3.2 Add `src/api/client.ts` and `src/api/health.ts` with no `any`; verify type checking and lint pass
-- [ ] 3.3 Add the router, `AppLayout` and the Dashboard, Spaces, Billing and not-found pages, and remove the Vite starter files; verify F-4 to F-7 in the browser
-- [ ] 3.4 Make the navigation work on small screens and by keyboard; verify F-8 at 375 px, and that the menu opens, closes and shows focus using only the keyboard
-- [ ] 3.5 Add `ApiStatusNotice`; verify F-9 and F-10 by stopping and starting the API
-- [ ] 3.6 Set the page title and favicon for the app; verify in the browser tab
+- [x] 3.1 Install `react-router`, `@tanstack/react-query`, `tailwindcss` and `@tailwindcss/vite`, and set up the Tailwind plugin and theme tokens; verify `npm --prefix client run build` passes
+- [x] 3.2 Add `src/api/client.ts` and `src/api/health.ts` with no `any`; verify type checking and lint pass
+- [x] 3.3 Add the router, `AppLayout` and the Dashboard, Spaces, Billing and not-found pages, and remove the Vite starter files; verify F-4 to F-7 in the browser
+- [x] 3.4 Make the navigation work on small screens and by keyboard; verify F-8 at 375 px, and that the menu opens, closes and shows focus using only the keyboard
+- [x] 3.5 Add `ApiStatusNotice`; verify F-9 and F-10 by stopping and starting the API
+- [x] 3.6 Set the page title and favicon for the app; verify in the browser tab
 
 ## 4. Integration and verification
 
