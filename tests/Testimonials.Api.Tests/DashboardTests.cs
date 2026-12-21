@@ -22,7 +22,8 @@ public class DashboardTests(ApiFactory factory)
         {
             t.CustomerEmail = new[] { "maya@mail.example", "omar@mail.example", "Maya@Mail.example", "omar@mail.example" }[i];
             t.Rating = new byte?[] { 5, 4, null, 3 }[i];
-            t.IsOnWallOfLove = i == 0;
+            t.IsOnWallOfLove = i <= 1;
+            t.IsHidden = i == 1; // Hidden wins, as in embeds.
         });
         await factory.AddTestimonialsAsync(classes.Id(), 2, (t, i) => t.CustomerEmail = new[] { "maya@mail.example", "lena@mail.example" }[i]);
         await factory.AddTestimonialsAsync(projects.Id(), 1, (t, _) => t.CustomerEmail = "maya@mail.example");

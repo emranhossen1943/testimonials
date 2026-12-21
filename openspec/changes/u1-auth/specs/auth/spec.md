@@ -19,8 +19,12 @@ The system SHALL let anyone register with an email and password, and SHALL refus
 - **THEN** they are told to confirm their email and can have the link sent again
 
 #### Scenario: Confirming (US-1 AC3)
-- **WHEN** the person opens the confirmation link and then signs in
-- **THEN** they land on the dashboard
+- **WHEN** the person opens the confirmation link and enters the password they registered with
+- **THEN** the email is confirmed and they land on the dashboard, signed in
+
+#### Scenario: Someone else registered the address first (US-1 AC3)
+- **WHEN** the owner of an address opens a confirmation link for an account that has another person's password
+- **THEN** nothing is confirmed, and a reset link lets the owner choose the password and finish the registration
 
 ### Requirement: No account discovery
 The system SHALL NOT reveal to anonymous people whether an email has an account.

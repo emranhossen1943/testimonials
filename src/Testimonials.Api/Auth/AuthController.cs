@@ -14,7 +14,8 @@ public record RegisterRequest([Required, EmailAddress, MaxLength(256)] string Em
 public record LoginRequest([Required, MaxLength(256)] string Email, [Required, MaxLength(128)] string Password, bool Remember);
 public record TwoFactorLoginRequest([Required, MaxLength(32)] string Code, bool IsRecoveryCode, bool Remember);
 public record PasskeyLoginRequest(JsonElement Credential);
-public record ConfirmEmailRequest([Required] string UserId, [Required] string Code, string? Email);
+public record ConfirmEmailRequest([Required] string UserId, [Required] string Code, [Required, MaxLength(128)] string Password);
+public record ConfirmEmailChangeRequest([Required] string UserId, [Required] string Code, [Required, EmailAddress, MaxLength(256)] string Email);
 public record EmailRequest([Required, EmailAddress, MaxLength(256)] string Email);
 public record ResetPasswordRequest([Required] string UserId, [Required] string Code, [Required, MaxLength(128)] string Password);
 public record LoginResponse(bool TwoFactorRequired);
@@ -43,8 +44,18 @@ public class AuthController(
         // The answer never reveals that an email is taken; its owner gets an email instead.
         if (await users.FindByEmailAsync(request.Email) is { } existing)
         {
-            if (existing.EmailConfirmed) await emails.SendAlreadyRegisteredAsync(existing);
-            else await emails.SendConfirmationAsync(existing);
+            if (existing.EmailConfirmed)
+            {
+                HashForTiming(request.Password);
+                await emails.SendAlreadyRegisteredAsync(existing);
+            }
+            else
+            {
+                // Nobody has proven this address is theirs yet, so the latest password counts. Older links stop working.
+                existing.PasswordHash = users.PasswordHasher.HashPassword(existing, request.Password);
+                await users.UpdateSecurityStampAsync(existing);
+                await emails.SendConfirmationAsync(existing);
+            }
             return NoContent();
         }
 
@@ -54,15 +65,34 @@ public class AuthController(
         return NoContent();
     }
 
+    /// <summary>
+    /// Confirms a new account and signs in. It takes the password as well as the link, because someone else may have
+    /// registered this address with a password of their own, hoping its owner opens the link.
+    /// </summary>
     [HttpPost("confirm-email")]
     public async Task<IActionResult> ConfirmEmail(ConfirmEmailRequest request)
     {
         var user = await users.FindByIdAsync(request.UserId);
-        if (user is null) return InvalidLink();
-
         var code = AccountEmails.Decode(request.Code);
-        if (request.Email is null)
-            return (await users.ConfirmEmailAsync(user, code)).Succeeded ? NoContent() : InvalidLink();
+        var options = users.Options.Tokens;
+        if (user is null || user.EmailConfirmed
+            || !await users.VerifyUserTokenAsync(user, options.EmailConfirmationTokenProvider, UserManager<AppUser>.ConfirmEmailTokenPurpose, code))
+            return InvalidLink();
+        if (!await users.CheckPasswordAsync(user, request.Password))
+            return this.Invalid("password", "This account was registered with another password. Choose a new one under “Forgot your password?”.");
+
+        if (!(await users.ConfirmEmailAsync(user, code)).Succeeded) return InvalidLink();
+        await signIn.SignInAsync(user, isPersistent: false);
+        return NoContent();
+    }
+
+    /// <summary>Finishes a change of email that was started on the account page.</summary>
+    [HttpPost("confirm-email-change")]
+    public async Task<IActionResult> ConfirmEmailChange(ConfirmEmailChangeRequest request)
+    {
+        var user = await users.FindByIdAsync(request.UserId);
+        if (user is null) return InvalidLink();
+        var code = AccountEmails.Decode(request.Code);
 
         // The user name is the email, so both change or neither does.
         await using var transaction = await db.Database.BeginTransactionAsync();
@@ -84,7 +114,7 @@ public class AuthController(
     [EnableRateLimiting(RateLimits.Emails)]
     public async Task<IActionResult> ForgotPassword(EmailRequest request)
     {
-        if (await users.FindByEmailAsync(request.Email) is { EmailConfirmed: true } user) await emails.SendPasswordResetAsync(user);
+        if (await users.FindByEmailAsync(request.Email) is { } user) await emails.SendPasswordResetAsync(user);
         return NoContent();
     }
 
@@ -98,7 +128,9 @@ public class AuthController(
         if (result.Errors.Any(e => e.Code == nameof(IdentityErrorDescriber.InvalidToken))) return InvalidLink();
         if (!result.Succeeded) return this.Invalid("password", result);
 
-        await users.SetLockoutEndDateAsync(user, null);
+        // The link proves the address is theirs, so this also finishes a registration.
+        user.EmailConfirmed = true;
+        await users.SetLockoutEndDateAsync(user, null); // Saves both.
         return NoContent();
     }
 
@@ -106,7 +138,11 @@ public class AuthController(
     public async Task<ActionResult<LoginResponse>> Login(LoginRequest request)
     {
         var user = await users.FindByEmailAsync(request.Email);
-        if (user is null) return WrongCredentials();
+        if (user is null)
+        {
+            HashForTiming(request.Password);
+            return WrongCredentials();
+        }
 
         var password = await signIn.PasswordSignInAsync(user, request.Password, request.Remember, lockoutOnFailure: true);
         if (password.IsNotAllowed)
@@ -159,6 +195,9 @@ public class AuthController(
     [HttpGet("me")]
     public async Task<SessionResponse> Me() =>
         new(await users.GetUserAsync(User) is { } user ? new UserDto(user.Email!) : null);
+
+    /// <summary>Takes as long as checking a password, so a quick answer doesn't reveal that there is no account.</summary>
+    private void HashForTiming(string password) => users.PasswordHasher.HashPassword(new AppUser(), password);
 
     // Also used for locked accounts, so a lockout doesn't reveal that the account exists.
     private ObjectResult WrongCredentials() => this.Fail(StatusCodes.Status401Unauthorized, "invalid_credentials",

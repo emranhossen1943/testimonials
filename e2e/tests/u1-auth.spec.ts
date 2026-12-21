@@ -16,6 +16,7 @@ function authenticatorCode(key: string) {
 }
 
 async function submitLogin(page: Page, email: string, secret = password) {
+  await expect(page).toHaveURL(/\/login/) // The account page has an email field too.
   await page.getByLabel('Email').fill(email)
   await page.getByLabel('Password', { exact: true }).fill(secret)
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
@@ -46,14 +47,36 @@ test('US-1: register, get reminded to confirm, confirm and reach the dashboard',
   await expect(page.getByText('Sent. Check your inbox.')).toBeVisible()
 
   await page.goto(await emailedLink(request, email))
+  await page.getByLabel('Password').fill('not-my-password-1')
   await page.getByRole('button', { name: 'Confirm email' }).click()
-  await page.getByRole('link', { name: 'Sign in' }).click()
-  await submitLogin(page, email)
+  await expect(page.getByText('registered with another password')).toBeVisible()
+  await page.getByLabel('Password').fill(password)
+  await evidence(page, unit, 'US-1-AC3-confirm')
+  await page.getByRole('button', { name: 'Confirm email' }).click()
   await expect(page).toHaveURL('/dashboard')
   await expect(page.getByText(email)).toBeVisible()
 
   await page.getByRole('button', { name: 'Sign out' }).click()
   await expect(page).toHaveURL('/login')
+  await submitLogin(page, email)
+  await expect(page).toHaveURL('/dashboard')
+})
+
+test('the email can be changed with a link sent to the new address', async ({ page, request }) => {
+  await signIn(page)
+  const changed = newEmail()
+  await page.goto('/account')
+  await page.getByLabel('New email').fill(changed)
+  await page.getByRole('button', { name: 'Send confirmation link' }).click()
+  await confirmPassword(page)
+  await expect(page.getByText('We sent a link to the new address')).toBeVisible()
+  await page.goto(await emailedLink(request, changed))
+  await page.getByRole('button', { name: 'Confirm email' }).click()
+  await expect(page.getByRole('heading', { name: 'Email changed' })).toBeVisible()
+  await page.context().clearCookies()
+  await page.goto('/login')
+  await submitLogin(page, changed)
+  await expect(page).toHaveURL('/dashboard')
 })
 
 test('US-2 AC1, AC3: two-factor needs a code at sign-in and a password to turn off', async ({ page }) => {

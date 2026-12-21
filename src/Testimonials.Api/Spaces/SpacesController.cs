@@ -19,7 +19,7 @@ public record SpaceInput(
     FieldSetting CompanyField,
     FieldSetting SocialLinkField,
     FieldSetting PhotoField,
-    [RegularExpression(Slug.Pattern, ErrorMessage = "Use 3 to 60 lowercase letters, numbers and dashes, and don't start or end with a dash.")]
+    [MinLength(3), RegularExpression(Slug.Pattern, ErrorMessage = "Use 3 to 60 lowercase letters, numbers and dashes, and don't start or end with a dash.")]
     string? Slug);
 
 public record SpaceDto(
@@ -88,9 +88,14 @@ public class SpacesController(AppDbContext db, PlanLimits limits, IPhotoStorage 
     public async Task<IActionResult> Delete(int id, CancellationToken ct)
     {
         if (await OwnSpaces.FirstOrDefaultAsync(s => s.Id == id, ct) is not { } space) return NotFound();
+
+        // Submissions wait for this lock, so none can add a photo between the list and the delete.
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await db.LockAsync(PlanLimits.TestimonialLock(id), ct);
         var photoKeys = await db.Testimonials.Where(t => t.SpaceId == id && t.PhotoKey != null).Select(t => t.PhotoKey).ToListAsync(ct);
         db.Spaces.Remove(space);
         await db.SaveChangesAsync(ct); // Testimonials and widgets go with it.
+        await transaction.CommitAsync(ct);
         photoKeys.ForEach(photos.Delete);
         return NoContent();
     }

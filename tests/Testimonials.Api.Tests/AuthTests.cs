@@ -20,10 +20,42 @@ public class AuthTests(ApiFactory factory)
         await user.Http.PostAsJsonAsync("/api/auth/resend-confirmation", new { user.Email });
         Assert.Equal(2, factory.Mailbox.To(user.Email).Count);
 
-        await (await user.Http.PostAsJsonAsync("/api/auth/confirm-email", factory.Mailbox.LatestLink(user.Email))).ExpectAsync(HttpStatusCode.NoContent);
-        await (await user.LoginAsync()).ExpectAsync(HttpStatusCode.OK);
+        await (await user.Http.PostAsJsonAsync("/api/auth/confirm-email", factory.ConfirmationOf(user))).ExpectAsync(HttpStatusCode.NoContent);
+        await (await user.Http.PostAsJsonAsync("/api/auth/confirm-email", factory.ConfirmationOf(user))).ExpectCodeAsync(HttpStatusCode.BadRequest, "invalid_link");
         var me = await (await user.Http.GetAsync("/api/auth/me")).ExpectJsonAsync();
         Assert.Equal(user.Email, me.GetProperty("user").GetProperty("email").GetString());
+    }
+
+    [Fact]
+    public async Task US1_Nobody_can_prepare_an_account_for_someone_elses_email()
+    {
+        // The attacker registers before the owner of the address does, and again after.
+        var owner = new TestUser(factory.CreateClient(), NewEmail());
+        const string attackersPassword = "attackers-choice-1";
+        Task RegisterAsync(string password) => owner.Http.PostAsJsonAsync("/api/auth/register", new { owner.Email, password });
+        await RegisterAsync(attackersPassword);
+        await RegisterAsync(TestUser.Password);
+        await RegisterAsync(attackersPassword);
+
+        // The owner opens the latest link. Their password isn't the attacker's, so nothing is confirmed.
+        await (await owner.Http.PostAsJsonAsync("/api/auth/confirm-email", factory.ConfirmationOf(owner))).ExpectAsync(HttpStatusCode.BadRequest);
+        await (await owner.LoginAsync(attackersPassword)).ExpectCodeAsync(HttpStatusCode.Forbidden, "email_not_confirmed");
+
+        // A reset link, which only the owner receives, settles it.
+        await owner.Http.PostAsJsonAsync("/api/auth/forgot-password", new { owner.Email });
+        await (await owner.Http.PostAsJsonAsync("/api/auth/reset-password", factory.ConfirmationOf(owner))).ExpectAsync(HttpStatusCode.NoContent);
+        await (await owner.LoginAsync(attackersPassword)).ExpectAsync(HttpStatusCode.Unauthorized);
+        await (await owner.LoginAsync()).ExpectAsync(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task US1_Registering_twice_keeps_the_latest_password()
+    {
+        var user = new TestUser(factory.CreateClient(), $"o'brien-{Guid.NewGuid():N}@example.test");
+        await user.Http.PostAsJsonAsync("/api/auth/register", new { user.Email, password = "first-try-1" });
+        await (await user.Http.PostAsJsonAsync("/api/auth/register", new { user.Email, TestUser.Password })).ExpectAsync(HttpStatusCode.NoContent);
+        await (await user.Http.PostAsJsonAsync("/api/auth/confirm-email", factory.ConfirmationOf(user))).ExpectAsync(HttpStatusCode.NoContent);
+        await (await user.LoginAsync()).ExpectAsync(HttpStatusCode.OK);
     }
 
     [Fact]
@@ -129,7 +161,7 @@ public class AuthTests(ApiFactory factory)
         var newEmail = NewEmail();
 
         await (await user.Http.PostAsJsonAsync("/api/account/email", new { email = newEmail })).ExpectAsync(HttpStatusCode.NoContent);
-        await (await user.Http.PostAsJsonAsync("/api/auth/confirm-email", factory.Mailbox.LatestLink(newEmail))).ExpectAsync(HttpStatusCode.NoContent);
+        await (await user.Http.PostAsJsonAsync("/api/auth/confirm-email-change", factory.Mailbox.LatestLink(newEmail))).ExpectAsync(HttpStatusCode.NoContent);
         await (await user.Http.PostAsJsonAsync("/api/account/password", new { password = "another-one-22" })).ExpectAsync(HttpStatusCode.NoContent);
 
         await (await user.LoginAsync()).ExpectAsync(HttpStatusCode.Unauthorized);

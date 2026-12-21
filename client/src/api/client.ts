@@ -26,6 +26,8 @@ export class ApiError extends Error {
   }
 }
 
+const unreachable = "We can't reach the server right now. Check your connection and try again."
+
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 
 /** Calls the API and returns its JSON. FormData bodies are sent as they are; anything else is sent as JSON. */
@@ -43,13 +45,13 @@ export async function api<T = void>(path: string, method: Method = 'GET', body?:
       body: isForm ? body : body === undefined ? undefined : JSON.stringify(body),
     })
   } catch {
-    throw new ApiError(0, { title: "We couldn't reach the server. Check your connection and try again." })
+    throw new ApiError(0, { title: unreachable })
   }
 
   const text = await response.text()
   const data: unknown = text && response.headers.get('Content-Type')?.includes('json') ? JSON.parse(text) : undefined
 
-  if (!response.ok) throw new ApiError(response.status, (data as Problem | undefined) ?? {})
+  if (!response.ok) throw new ApiError(response.status, (data as Problem | undefined) ?? (response.status >= 502 ? { title: unreachable } : {}))
   return data as T
 }
 

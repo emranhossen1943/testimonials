@@ -48,6 +48,11 @@ test('US-11: upgrade from the space limit to a fourth space', async ({ page }) =
   await expect(page.getByRole('heading', { name: 'Fourth Space is ready' })).toBeVisible()
   await page.goto('/spaces')
   await expect(page.getByText('4 of 25 used')).toBeVisible()
+
+  // US-10 AC4: the dashboard no longer asks Pro users to upgrade.
+  await page.goto('/dashboard')
+  await expect(page.getByText('4 of 25')).toBeVisible()
+  await expect(page.getByRole('complementary', { name: 'Upgrade' })).toHaveCount(0)
 })
 
 test('US-12: see the renewal date, cancel, and return to Free with everything kept', async ({ page }) => {

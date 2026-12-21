@@ -27,6 +27,7 @@ export function PublicSpacePage() {
   })
   usePageTitle(space?.title ?? 'Leave a testimonial')
   const [thankYou] = useState(() => thanks[Math.floor(Math.random() * thanks.length)])
+  const [photoTooLarge, setPhotoTooLarge] = useState(false)
   const submit = useMutation({
     mutationFn: (form: FormData) => api(`/api/public/spaces/${encodeURIComponent(slug)}/testimonials`, 'POST', form),
   })
@@ -71,7 +72,7 @@ export function PublicSpacePage() {
     )
   }
 
-  const errors = fieldErrors(submit.error)
+  const errors = photoTooLarge ? { photo: 'Choose a photo of 2 MB or less.' } : fieldErrors(submit.error)
   const tooFast = submit.error instanceof ApiError && submit.error.status === 429
   return (
     <Page theme={space.theme}>
@@ -79,13 +80,13 @@ export function PublicSpacePage() {
         space={space}
         busy={submit.isPending}
         errors={errors}
-        notice={submit.error && (
+        notice={(submit.error || photoTooLarge) && (
           <p role="alert" className="rounded-md border-2 border-(--c-accent) px-4 py-3 font-medium">
             {tooFast
               ? 'That was a lot of testimonials at once. Wait a minute and send yours again.'
               : Object.keys(errors).length > 0
                 ? "That wasn't sent yet. Check the marked fields."
-                : submit.error.message}
+                : submit.error?.message}
           </p>
         )}
         onSubmit={(event) => {
@@ -94,6 +95,11 @@ export function PublicSpacePage() {
           // Browsers send an empty file when none was chosen.
           const photo = form.get('photo')
           if (photo instanceof File && photo.size === 0) form.delete('photo')
+          // Checked here too, so nobody waits for a large upload that is then refused.
+          const tooLarge = photo instanceof File && photo.size > 2 * 1024 * 1024
+          setPhotoTooLarge(tooLarge)
+          submit.reset()
+          if (tooLarge) return
           submit.mutate(form)
         }}
       />

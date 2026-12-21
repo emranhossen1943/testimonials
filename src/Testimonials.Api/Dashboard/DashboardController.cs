@@ -31,7 +31,7 @@ public class DashboardController(AppDbContext db, TimeProvider time) : Controlle
             await testimonials.CountAsync(ct),
             await testimonials.Select(t => t.CustomerEmail.ToLower()).Distinct().CountAsync(ct),
             await testimonials.AverageAsync(t => (double?)t.Rating, ct), // Skips testimonials without a rating.
-            await testimonials.CountAsync(t => t.IsOnWallOfLove, ct),
+            await testimonials.CountAsync(t => t.IsOnWallOfLove && !t.IsHidden, ct),
             await db.Spaces.Where(s => s.OwnerId == userId).OrderByDescending(s => s.CreatedAt)
                 .Select(s => new SpaceUsage(s.Id, s.Title, s.Slug, db.Testimonials.Count(t => t.SpaceId == s.Id)))
                 .ToListAsync(ct));

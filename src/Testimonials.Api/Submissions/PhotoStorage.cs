@@ -14,7 +14,7 @@ public interface IPhotoStorage
 }
 
 /// <summary>Keeps photos in a local folder that isn't served directly.</summary>
-public partial class DiskPhotoStorage(IConfiguration configuration, IHostEnvironment environment) : IPhotoStorage
+public partial class DiskPhotoStorage(IConfiguration configuration, IHostEnvironment environment, ILogger<DiskPhotoStorage> logger) : IPhotoStorage
 {
     private readonly string _folder = Path.GetFullPath(configuration["Uploads:Path"] ?? "uploads", environment.ContentRootPath);
 
@@ -28,8 +28,16 @@ public partial class DiskPhotoStorage(IConfiguration configuration, IHostEnviron
         Directory.CreateDirectory(_folder);
         var key = $"{Guid.NewGuid():N}.{extension}";
         source.Position = 0;
-        await using var target = File.Create(Path.Combine(_folder, key));
-        await source.CopyToAsync(target, ct);
+        try
+        {
+            await using var target = File.Create(Path.Combine(_folder, key));
+            await source.CopyToAsync(target, ct);
+        }
+        catch
+        {
+            Delete(key); // Half a photo, for example because the customer went offline.
+            throw;
+        }
         return key;
     }
 
@@ -39,12 +47,19 @@ public partial class DiskPhotoStorage(IConfiguration configuration, IHostEnviron
         var path = Path.Combine(_folder, key);
         if (!File.Exists(path)) return null;
         var extension = Path.GetExtension(key)[1..];
-        return (File.OpenRead(path), extension == "jpg" ? "image/jpeg" : $"image/{extension}");
+        // Shares delete access, so a photo can be deleted while someone is loading it.
+        return (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete), extension == "jpg" ? "image/jpeg" : $"image/{extension}");
     }
 
     public void Delete(string? key)
     {
-        if (key is not null && KeyFormat().IsMatch(key)) File.Delete(Path.Combine(_folder, key));
+        if (key is null || !KeyFormat().IsMatch(key)) return;
+        try { File.Delete(Path.Combine(_folder, key)); }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            // The testimonial is already gone, so failing the request wouldn't help anyone.
+            logger.LogError(error, "Couldn't delete photo {Key}. Delete it by hand.", key);
+        }
     }
 
     /// <summary>Goes by the file's contents, because names and content types can be anything.</summary>

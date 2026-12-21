@@ -47,7 +47,7 @@ public class SubmissionsController(AppDbContext db, PlanLimits limits, IPhotoSto
 
     [HttpPost("spaces/{slug}/testimonials")]
     [EnableRateLimiting(RateLimits.Submissions)]
-    [RequestSizeLimit(MaxPhotoBytes + 1024 * 1024)]
+    [RequestSizeLimit(10 * MaxPhotoBytes)] // Larger than allowed, so photos that are too big get a helpful answer.
     public async Task<IActionResult> Submit(string slug, [FromForm] SubmissionForm form, CancellationToken ct)
     {
         if (await db.Spaces.AsNoTracking().FirstOrDefaultAsync(s => s.Slug == slug, ct) is not { } space) return NotFound();

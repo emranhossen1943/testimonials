@@ -22,7 +22,7 @@ public class AccountEmails(UserManager<AppUser> users, IEmailSender sender, IOpt
     {
         var code = await users.GenerateChangeEmailTokenAsync(user, newEmail);
         await SendAsync(newEmail, "Confirm your new email",
-            $"Confirm this address to use it for your Testimonials account:\n{Link("confirm-email", user, code)}&email={Uri.EscapeDataString(newEmail)}");
+            $"Confirm this address to use it for your Testimonials account:\n{Link("confirm-email-change", user, code)}&email={Uri.EscapeDataString(newEmail)}");
     }
 
     public async Task SendPasswordResetAsync(AppUser user)

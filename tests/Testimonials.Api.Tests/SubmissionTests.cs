@@ -2,7 +2,9 @@ using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Testimonials.Api.Data;
+using Testimonials.Api.Submissions;
 using Testimonials.Api.Tests.Support;
 
 namespace Testimonials.Api.Tests;
@@ -78,7 +80,7 @@ public class SubmissionTests(ApiFactory factory)
 
         await (await customer.SubmitAsync(space)).ExpectAsync(HttpStatusCode.BadRequest);
         await (await customer.SubmitAsync(space, Submission.Form("<script>alert(1)</script>"u8.ToArray()))).ExpectAsync(HttpStatusCode.BadRequest);
-        await (await customer.SubmitAsync(space, Submission.Form([.. Submission.Png, .. new byte[2 * 1024 * 1024]]))).ExpectAsync(HttpStatusCode.BadRequest);
+        await (await customer.SubmitAsync(space, Submission.Form([.. Submission.Png, .. new byte[8 * 1024 * 1024]]))).ExpectAsync(HttpStatusCode.BadRequest);
         await (await customer.SubmitAsync(space, Submission.Form(Submission.Png))).ExpectAsync(HttpStatusCode.NoContent);
 
         var key = Assert.Single(await StoredAsync(space.Id())).PhotoKey!;
@@ -88,6 +90,8 @@ public class SubmissionTests(ApiFactory factory)
         Assert.Equal(Submission.Png, await photo.Content.ReadAsByteArrayAsync());
         await (await customer.GetAsync("/api/public/photos/..%2F..%2Fappsettings.json")).ExpectAsync(HttpStatusCode.NotFound);
 
+        // Deleting works while someone is still loading the photo.
+        await using var stillLoading = factory.Services.GetRequiredService<IPhotoStorage>().Open(key)!.Value.Content;
         await owner.ConfirmPasswordAsync();
         await (await owner.Http.DeleteAsync($"/api/spaces/{space.Id()}")).ExpectAsync(HttpStatusCode.NoContent);
         await (await customer.GetAsync($"/api/public/photos/{key}")).ExpectAsync(HttpStatusCode.NotFound);

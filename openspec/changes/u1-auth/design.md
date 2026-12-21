@@ -32,6 +32,11 @@
 7. **All controllers require sign-in by default** (`MapControllers().RequireAuthorization()`); public ones opt out.
    Forgetting an attribute then fails safely.
 
+8. **Confirming needs the password too.** Added after the independent review: without it, someone could register another
+   person's address with a password of their own and wait for the owner to open the link. A reset link also proves the
+   address, so it finishes a registration as well.
+9. **Email goes out in the background outside development**, so neither delay nor a mail server error reveals an account.
+
 ## Risks / Trade-offs
 - [Passkeys need a real browser] → Tested in Chrome with its virtual authenticator, not in the API tests.
 - [SMTP isn't tried against a real mail server] → Listed as not verified.

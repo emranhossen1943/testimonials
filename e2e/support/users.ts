@@ -17,7 +17,7 @@ export async function emailedLink(request: APIRequestContext, to: string) {
 export async function signIn(page: Page, email = newEmail()) {
   const post = async (path: string, data: object) => expect(await page.request.post(path, { data })).toBeOK()
   await post('/api/auth/register', { email, password })
-  await post('/api/auth/confirm-email', Object.fromEntries(new URL(await emailedLink(page.request, email)).searchParams))
-  await post('/api/auth/login', { email, password })
+  const link = Object.fromEntries(new URL(await emailedLink(page.request, email)).searchParams)
+  await post('/api/auth/confirm-email', { ...link, password }) // Also signs in.
   return email
 }

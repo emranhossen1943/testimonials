@@ -17,6 +17,7 @@ public static class AuthSetup
                 options.Stores.SchemaVersion = IdentitySchemaVersions.Version3; // Adds passkeys.
                 options.SignIn.RequireConfirmedEmail = true;
                 options.User.RequireUniqueEmail = true;
+                options.User.AllowedUserNameCharacters = ""; // Any: the user name is the email, such as o'brien@example.com.
                 options.Password.RequiredLength = 8;
                 options.Password.RequireNonAlphanumeric = false;
                 options.Password.RequireUppercase = false;
