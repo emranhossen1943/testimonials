@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Testimonials.Api.Billing;
 using Testimonials.Api.Data;
 using Testimonials.Api.Email;
 
@@ -23,6 +24,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     public TestMailbox Mailbox { get; } = new();
     public TestClock Clock { get; } = new();
+    public FakeStripe Stripe { get; } = new();
     public string UploadsPath { get; } = Path.Combine(Path.GetTempPath(), $"testimonials-test-{Guid.NewGuid():N}");
     public string DatabaseName { get; } = $"{DatabasePrefix}{Guid.NewGuid():N}";
 
@@ -52,11 +54,15 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("RateLimits:EmailsPerMinute", "100000");
         builder.UseSetting("RateLimits:SubmissionsPerMinute", "100000");
         builder.UseSetting("Uploads:Path", UploadsPath);
+        builder.UseSetting("Stripe:SecretKey", "sk_test_fake_for_tests");
+        builder.UseSetting("Stripe:WebhookSecret", FakeStripe.WebhookSecret);
+        builder.UseSetting("Stripe:PriceId", "price_fake_for_tests");
 
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<IEmailSender>(Mailbox);
             services.AddSingleton<TimeProvider>(Clock);
+            services.AddHttpClient<StripeBilling>().ConfigurePrimaryHttpMessageHandler(() => Stripe);
             // Makes controllers that exist only in this test project reachable.
             services.AddControllers().AddApplicationPart(typeof(ApiFactory).Assembly);
         });

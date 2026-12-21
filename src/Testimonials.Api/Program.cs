@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using Testimonials.Api.Auth;
+using Testimonials.Api.Billing;
 using Testimonials.Api.Data;
 using Testimonials.Api.Email;
 using Testimonials.Api.Infrastructure;
@@ -14,6 +15,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 builder.Services.Configure<AppOptions>(builder.Configuration.GetSection("App"));
 builder.Services.Configure<SmtpOptions>(builder.Configuration.GetSection("Smtp"));
+builder.Services.Configure<StripeOptions>(builder.Configuration.GetSection("Stripe"));
 
 builder.AddAppAuth();
 builder.Services.AddAuthorization();
@@ -30,6 +32,8 @@ else
 }
 
 builder.Services.AddScoped<PlanLimits>();
+builder.Services.AddHttpClient<StripeBilling>(http => http.Timeout = TimeSpan.FromSeconds(20));
+builder.Services.AddScoped<StripeEventProcessor>();
 builder.Services.AddSingleton<IPhotoStorage, DiskPhotoStorage>();
 
 builder.Services.AddControllers().AddJsonOptions(options =>
