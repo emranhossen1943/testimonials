@@ -1,5 +1,10 @@
 import { createBrowserRouter, Navigate } from 'react-router'
-import { AppLayout } from './components/AppLayout'
+import { RequireUser } from './components/RequireUser'
+import { AccountPage } from './pages/AccountPage'
+import { ConfirmEmailPage } from './pages/auth/ConfirmEmailPage'
+import { LoginPage } from './pages/auth/LoginPage'
+import { ForgotPasswordPage, ResetPasswordPage } from './pages/auth/PasswordResetPages'
+import { RegisterPage } from './pages/auth/RegisterPage'
 import { BillingPage } from './pages/BillingPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { NotFoundPage } from './pages/NotFoundPage'
@@ -7,12 +12,18 @@ import { SpacesPage } from './pages/SpacesPage'
 
 export const router = createBrowserRouter([
   { path: '/', element: <Navigate to="/dashboard" replace /> },
+  { path: '/login', element: <LoginPage /> },
+  { path: '/register', element: <RegisterPage /> },
+  { path: '/confirm-email', element: <ConfirmEmailPage /> },
+  { path: '/forgot-password', element: <ForgotPasswordPage /> },
+  { path: '/reset-password', element: <ResetPasswordPage /> },
   {
-    element: <AppLayout />,
+    element: <RequireUser />,
     children: [
       { path: '/dashboard', element: <DashboardPage /> },
       { path: '/spaces', element: <SpacesPage /> },
       { path: '/billing', element: <BillingPage /> },
+      { path: '/account', element: <AccountPage /> },
     ],
   },
   { path: '*', element: <NotFoundPage /> },
