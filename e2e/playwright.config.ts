@@ -10,6 +10,8 @@ export const ports = { api: 5104 + offset, client: 5273 + offset, clientWithoutA
 
 const api = `http://localhost:${ports.api}`
 const client = `http://localhost:${ports.client}`
+const stripe = `http://localhost:${ports.stripe}` // A fake: see support/fake-stripe.ts.
+const webhookSecret = 'whsec_fake_for_tests'
 
 export default defineConfig({
   testDir: './tests',
@@ -33,7 +35,16 @@ export default defineConfig({
         Uploads__Path: '../../artifacts/e2e-uploads',
         RateLimits__EmailsPerMinute: '1000',
         RateLimits__SubmissionsPerMinute: '1000',
+        Stripe__SecretKey: 'sk_test_fake_for_tests',
+        Stripe__WebhookSecret: webhookSecret,
+        Stripe__PriceId: 'price_fake_for_tests',
+        Stripe__ApiBase: stripe,
       },
+    },
+    {
+      command: 'node support/fake-stripe.ts',
+      url: stripe,
+      env: { PORT: String(ports.stripe), WEBHOOK_URL: `${api}/api/stripe/webhook`, WEBHOOK_SECRET: webhookSecret },
     },
     {
       command: `npm --prefix ../client run preview -- --strictPort --port ${ports.client}`,
