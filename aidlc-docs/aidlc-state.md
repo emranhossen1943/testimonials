@@ -1,8 +1,8 @@
 # AI-DLC State
 
-**Current phase:** Construction — not started
-**Next step:** U0 Foundation → `openspec-propose` for change `u0-foundation` on branch `feature/u0-foundation`,
-then stop for approval.
+**Current phase:** Construction — U0 Foundation approved, being applied
+**Next step:** finish `openspec/changes/u0-foundation/tasks.md` (branch `feature/u0-foundation`);
+then verify and archive.
 
 ## Inception — approved 2026-12-01
 - [x] Workspace setup (solution, API, React client, LocalDB, Identity migration)
@@ -19,7 +19,7 @@ One OpenSpec change per unit: propose → approve → apply → verify → archi
 
 | Unit | Change | Proposed | Approved | Applied | Verified | Archived |
 |---|---|---|---|---|---|---|
-| U0 Foundation | `u0-foundation` | | | | | |
+| U0 Foundation | `u0-foundation` | 2026-12-07 | 2026-12-07 | | | |
 | U1 Auth | `u1-auth` | | | | | |
 | U2 Spaces | `u2-spaces` | | | | | |
 | U3 Public submission | `u3-public-submission` | | | | | |

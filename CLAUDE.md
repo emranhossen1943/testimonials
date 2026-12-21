@@ -14,9 +14,11 @@ Product requirements: `docs/PRD.md` (original brief: `docs/brief.md`). Data mode
 
 ## Commands (run from repo root)
 ```powershell
+dotnet tool restore               # once per clone: installs the pinned dotnet-ef
+npm --prefix client install       # once per clone
 dotnet build Testimonials.slnx
 dotnet run --project src/Testimonials.Api --launch-profile http   # API on :5004
-dotnet test                                                        # once tests exist
+dotnet test Testimonials.slnx                                      # needs LocalDB; uses its own temporary database
 dotnet ef migrations add <Name> --project src/Testimonials.Api -o Data/Migrations
 dotnet ef database update --project src/Testimonials.Api
 npm --prefix client run dev      # client on :5173
@@ -38,7 +40,7 @@ Work moves through phases. **Never skip an approval gate.**
       `design.md`, `tasks.md`. Run `openspec validate <change>`. **Stop for approval.**
    2. **Implement = `openspec-apply-change`:** work through `tasks.md`, ticking tasks off. Deviations go into
       `design.md` (use `openspec-update-change` for plan changes).
-   3. **Verify:** build, tests, then a UI check of the unit's flow in the browser. Write
+   3. **Verify = `verify-unit`:** build, tests, then a UI check of the unit's flow in the browser. Write
       `openspec/changes/<change>/verification.md` listing each acceptance criterion as pass/fail with evidence.
    4. Fix gaps, re-verify, then **`openspec-archive-change`** — this merges the spec deltas into
       `openspec/specs/` (the living spec of how the system behaves). Mark the unit done in `aidlc-state.md`.
@@ -49,6 +51,12 @@ Bookkeeping, every session:
 - Read `aidlc-docs/aidlc-state.md` first to find the current phase/unit.
 - Append decisions, user approvals and course corrections to `aidlc-docs/audit.md` (date + one line each).
 - If a requirement is unclear, ask — don't invent. Record the answer in `audit.md` and the relevant doc.
+
+## Claude Code tooling
+- **Hook** (`.claude/hooks/check-edit.mjs`): after each `Edit`/`Write`, builds the solution for C# files or lints client
+  `.ts`/`.tsx` files, and reports errors. Edits made through shell commands skip it, so build or lint those yourself.
+- **Skill** `verify-unit`: checks a finished unit and writes its `verification.md`.
+- **MCP** `playwright` (`.mcp.json`): browser checks and screenshots. Needs a one-time approval and a new session to load.
 
 ## Conventions
 - API routes under `/api/...`; public (anonymous) routes under `/api/public/...`. Return DTOs, never EF entities.

@@ -12,6 +12,7 @@ builder.Services
     .AddEntityFrameworkStores<AppDbContext>();
 
 builder.Services.AddControllers();
+builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
@@ -20,8 +21,15 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
+else
+{
+    app.UseExceptionHandler();
+    // Not in development: the Vite proxy calls the API over plain http.
+    app.UseHttpsRedirection();
+}
 
-app.UseHttpsRedirection();
+// Gives empty error responses, such as a 404 for an unknown route, a problem details body.
+app.UseStatusCodePages();
 
 app.UseAuthentication();
 app.UseAuthorization();
