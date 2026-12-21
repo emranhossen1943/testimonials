@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { api, fieldErrors } from '../../api/client'
 import { spaceQuery } from '../../api/spaces'
 import { animations, layouts, wallOfLoveQuery, widgetsPath, widgetsQuery, type Widget, type WidgetInput } from '../../api/widgets'
@@ -144,7 +144,7 @@ function WidgetEditor({ spaceId, widget, onCreated }: { spaceId: string; widget?
           {testimonials?.length === 0 ? (
             <div className="rounded-lg border border-dashed border-muted px-6 py-12 text-center">
               <h3 className="text-lg font-semibold">Your wall of love is empty</h3>
-              <p className="mx-auto mt-2 max-w-md text-muted">Go to this space's inbox and click the heart on the testimonials you want to show. They appear here and in your embeds.</p>
+              <p className="mx-auto mt-2 max-w-md text-muted">Go to <Link to="../inbox" relative="path" className="font-semibold text-brand underline">this space's inbox</Link> and click the heart on the testimonials you want to show. They appear here and in your embeds.</p>
             </div>
           ) : testimonials ? (
             <div className="max-h-[80vh] overflow-y-auto rounded-lg border border-line">
