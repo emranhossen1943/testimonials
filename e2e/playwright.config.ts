@@ -4,7 +4,9 @@ import { defineConfig, devices } from '@playwright/test'
 
 // The suite runs its own API, client and database (Testimonials_E2E) on separate ports,
 // so it never touches development data and can run while the app is in use.
-export const ports = { api: 5104, client: 5273, clientWithoutApi: 5274, stripe: 5198, host: 5197 }
+// E2E_OFFSET lets several worktrees run the suite at the same time.
+const offset = Number(process.env.E2E_OFFSET ?? 0)
+export const ports = { api: 5104 + offset, client: 5273 + offset, clientWithoutApi: 5373 + offset, stripe: 5473 + offset, host: 5573 + offset }
 
 const api = `http://localhost:${ports.api}`
 const client = `http://localhost:${ports.client}`
@@ -26,7 +28,7 @@ export default defineConfig({
         ASPNETCORE_ENVIRONMENT: 'Development',
         ASPNETCORE_URLS: api,
         ConnectionStrings__Default:
-          'Server=(localdb)\\MSSQLLocalDB;Database=Testimonials_E2E;Trusted_Connection=True;MultipleActiveResultSets=true',
+          `Server=(localdb)\\MSSQLLocalDB;Database=Testimonials_E2E${offset || ''};Trusted_Connection=True;MultipleActiveResultSets=true`,
         App__BaseUrl: client,
         Uploads__Path: '../../artifacts/e2e-uploads',
         RateLimits__EmailsPerMinute: '1000',

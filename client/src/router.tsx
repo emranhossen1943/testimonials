@@ -8,11 +8,13 @@ import { RegisterPage } from './pages/auth/RegisterPage'
 import { BillingPage } from './pages/BillingPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { PublicSpacePage } from './pages/PublicSpacePage'
 import { EditSpacePage, NewSpacePage, SpaceCreatedPage } from './pages/spaces/SpacePages'
 import { SpacesPage } from './pages/SpacesPage'
 
 export const router = createBrowserRouter([
   { path: '/', element: <Navigate to="/dashboard" replace /> },
+  { path: '/s/:slug', element: <PublicSpacePage /> },
   { path: '/login', element: <LoginPage /> },
   { path: '/register', element: <RegisterPage /> },
   { path: '/confirm-email', element: <ConfirmEmailPage /> },

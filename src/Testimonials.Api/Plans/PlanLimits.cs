@@ -28,4 +28,18 @@ public class PlanLimits(AppDbContext db)
         var plan = await GetPlanAsync(userId, ct);
         return await db.Spaces.CountAsync(s => s.OwnerId == userId, ct) < plan.SpaceLimit;
     }
+
+    /// <summary>Whether the space has room. Call it inside a transaction, like <see cref="CanAddSpaceAsync"/>.</summary>
+    public async Task<bool> CanAddTestimonialAsync(Space space, CancellationToken ct = default)
+    {
+        await db.LockAsync($"testimonials:{space.Id}", ct);
+        return await HasRoomForTestimonialAsync(space, ct);
+    }
+
+    /// <summary>For showing whether a space accepts testimonials. Doesn't reserve a place.</summary>
+    public async Task<bool> HasRoomForTestimonialAsync(Space space, CancellationToken ct = default)
+    {
+        var plan = await GetPlanAsync(space.OwnerId, ct);
+        return await db.Testimonials.CountAsync(t => t.SpaceId == space.Id, ct) < plan.TestimonialLimit;
+    }
 }
