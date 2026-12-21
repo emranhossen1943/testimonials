@@ -6,6 +6,7 @@ import { LoginPage } from './pages/auth/LoginPage'
 import { ForgotPasswordPage, ResetPasswordPage } from './pages/auth/PasswordResetPages'
 import { RegisterPage } from './pages/auth/RegisterPage'
 import { BillingPage } from './pages/BillingPage'
+import { BillingSuccessPage } from './pages/BillingSuccessPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { PublicSpacePage } from './pages/PublicSpacePage'
@@ -33,6 +34,7 @@ export const router = createBrowserRouter([
       { path: '/spaces/:id/edit', element: <EditSpacePage /> },
       { path: '/spaces/:id/embed', element: <EmbedBuilderPage /> },
       { path: '/billing', element: <BillingPage /> },
+      { path: '/billing/success', element: <BillingSuccessPage /> },
       { path: '/account', element: <AccountPage /> },
     ],
   },

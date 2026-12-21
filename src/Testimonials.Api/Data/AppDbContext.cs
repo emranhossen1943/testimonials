@@ -11,6 +11,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, TimeProvider t
     public DbSet<Testimonial> Testimonials => Set<Testimonial>();
     public DbSet<EmbedWidget> EmbedWidgets => Set<EmbedWidget>();
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
+    public DbSet<StripeEvent> StripeEvents => Set<StripeEvent>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configuration)
     {
