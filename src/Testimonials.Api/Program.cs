@@ -47,6 +47,12 @@ if (app.Environment.IsDevelopment())
     // One command is enough to run the app locally: the database is created or updated on start.
     await using var scope = app.Services.CreateAsyncScope();
     await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+
+    if (args.Contains("seed-demo"))
+    {
+        await DemoData.SeedAsync(scope.ServiceProvider);
+        return;
+    }
 }
 else
 {
