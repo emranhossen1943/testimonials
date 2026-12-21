@@ -1,6 +1,8 @@
 using System.Net;
 using System.Text.Json;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Testimonials.Api.Tests.Support;
 
 namespace Testimonials.Api.Tests;
 
@@ -30,7 +32,6 @@ public class ErrorFormatTests(ApiFactory factory)
     {
         var ct = TestContext.Current.CancellationToken;
         using var client = factory.CreateClient();
-        client.DefaultRequestHeaders.Accept.ParseAdd("application/json");
 
         using var response = await client.GetAsync(url, ct);
         var body = await response.Content.ReadAsStringAsync(ct);
@@ -44,6 +45,7 @@ public class ErrorFormatTests(ApiFactory factory)
 }
 
 [ApiController]
+[AllowAnonymous]
 [Route("api/test-only/throw")]
 public class ThrowingController : ControllerBase
 {

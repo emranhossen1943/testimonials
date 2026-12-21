@@ -1,16 +1,28 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router'
+import { api } from '../api/client'
 import { ApiStatusNotice } from './ApiStatusNotice'
-import { BillingIcon, CloseIcon, DashboardIcon, MenuIcon, SpacesIcon } from './icons'
+import { AccountIcon, BillingIcon, CloseIcon, DashboardIcon, MenuIcon, SpacesIcon } from './icons'
 import { Logo } from './Logo'
 
 const links = [
   { to: '/dashboard', label: 'Dashboard', Icon: DashboardIcon },
   { to: '/spaces', label: 'Spaces', Icon: SpacesIcon },
   { to: '/billing', label: 'Billing', Icon: BillingIcon },
+  { to: '/account', label: 'Account', Icon: AccountIcon },
 ]
 
-export function AppLayout() {
+export function AppLayout({ email }: { email?: string }) {
+  const queryClient = useQueryClient()
+  const signOut = useMutation({
+    mutationFn: () => api('/api/auth/logout', 'POST'),
+    onSuccess: () => {
+      // A full load, so nothing of this account stays in memory.
+      queryClient.clear()
+      window.location.assign('/login')
+    },
+  })
   const [menuOpen, setMenuOpen] = useState(false)
   const closeMenu = () => setMenuOpen(false)
 
@@ -59,6 +71,14 @@ export function AppLayout() {
               ))}
             </ul>
           </nav>
+          {email && (
+            <div className="mt-4 border-t border-line px-3 pt-4 md:mt-auto">
+              <p className="truncate text-sm text-muted" title={email}>{email}</p>
+              <button type="button" className="min-h-11 font-medium text-brand hover:underline" onClick={() => signOut.mutate()}>
+                Sign out
+              </button>
+            </div>
+          )}
         </div>
       </header>
       <div className="min-w-0 flex-1">

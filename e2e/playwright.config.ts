@@ -29,6 +29,7 @@ export default defineConfig({
           'Server=(localdb)\\MSSQLLocalDB;Database=Testimonials_E2E;Trusted_Connection=True;MultipleActiveResultSets=true',
         App__BaseUrl: client,
         Uploads__Path: '../../artifacts/e2e-uploads',
+        RateLimits__EmailsPerMinute: '1000',
         RateLimits__SubmissionsPerMinute: '1000',
       },
     },

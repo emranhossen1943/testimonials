@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Testimonials.Api.Data;
+using Testimonials.Api.Tests.Support;
 
 namespace Testimonials.Api.Tests;
 

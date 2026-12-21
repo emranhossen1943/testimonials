@@ -52,3 +52,6 @@ export async function api<T = void>(path: string, method: Method = 'GET', body?:
   if (!response.ok) throw new ApiError(response.status, (data as Problem | undefined) ?? {})
   return data as T
 }
+
+/** Validation messages by field, for a failed request that has them. */
+export const fieldErrors = (error: unknown) => (error instanceof ApiError ? error.fields : {})
