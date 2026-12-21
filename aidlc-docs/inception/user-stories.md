@@ -7,7 +7,7 @@ in `units-of-work.md`. Acceptance criteria (AC) are what Construction verificati
 **US-1 Sign up** — As a visitor, I want to create an account so I can collect testimonials. *(FR-1.1, FR-1.2)*
 - AC1 Registering with a valid email/password creates an unconfirmed account and sends a confirmation email.
 - AC2 Logging in before confirming shows "confirm your email" with a resend link.
-- AC3 Clicking the link confirms the email; I can then log in and land on the dashboard.
+- AC3 Opening the link and entering my password confirms the email, and I land on the dashboard.
 
 **US-2 Secure my account** — As a user, I want 2FA and passkeys. *(FR-1.3, FR-1.4, FR-1.5)*
 - AC1 Enabling 2FA shows a QR code and recovery codes; next login asks for a code.

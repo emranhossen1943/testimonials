@@ -58,7 +58,9 @@ Wait until `http://localhost:5004/api/health` and `http://localhost:5173` both r
 - Check criteria about API responses with an HTTP request or name the test that covers them.
 - Check every new page at 375 px wide as well as on desktop, and look for browser console errors.
 - Use made-up test data only.
-- Save screenshots in `openspec/changes/<change>/evidence/`, named after the criterion, for example `F-8-mobile-menu.png`.
+- Add the checks to the browser tests in `e2e/tests/` where they can be repeated: `npm --prefix e2e test`.
+- Save screenshots in `docs/evidence/<change>/`, named after the criterion, for example `F-8-mobile-menu.png`. The browser
+  tests do this when the environment variable `EVIDENCE` is `1`.
 
 ## 5. Write the report
 

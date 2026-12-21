@@ -172,60 +172,47 @@ IDs match [`requirements.md`](../aidlc-docs/inception/requirements.md), which ho
 Data model: [`data-model.md`](data-model.md).
 
 ### 7.1 Dependencies
-Rule: Microsoft.* packages stay on the **10.0.x** line (11.x targets .NET 11). Versions below are the ones
-installed today; ✅ = installed, ⏳ = added in the unit shown.
+Rule: Microsoft.* packages stay on the **10.0.x** line (11.x targets .NET 11). All of these are installed.
 
 **API — NuGet** (`src/Testimonials.Api`)
-| Package | Version | Purpose | Status |
-|---|---|---|---|
-| Microsoft.EntityFrameworkCore.SqlServer | 10.0.12 | Database access (SQL Server) | ✅ |
-| Microsoft.EntityFrameworkCore.Design | 10.0.12 | Migrations (build-time only) | ✅ |
-| Microsoft.AspNetCore.Identity.EntityFrameworkCore | 10.0.12 | Accounts, 2FA, passkeys | ✅ |
-| Stripe.net | 53.2.0 | Checkout, webhooks, Customer Portal | ✅ |
-| Microsoft.AspNetCore.OpenApi | 10.0.12 | API description in development | ✅ |
-| System.Security.Cryptography.Pkcs | 10.0.15 | Pinned to fix a vulnerable version pulled in by SQL Server's client | ✅ |
-| MailKit | latest | SMTP email outside development (dev logs emails instead) | ⏳ U1 |
-
-**Tests — NuGet** (`tests/Testimonials.Api.Tests`)
-| Package | Purpose | Status |
+| Package | Version | Purpose |
 |---|---|---|
-| xunit + test runner | Test framework | ⏳ U0 |
-| Microsoft.AspNetCore.Mvc.Testing (10.0.x) | In-memory API for integration tests | ⏳ U0 |
+| Microsoft.EntityFrameworkCore.SqlServer, .Design | 10.0.16 | Database access and migrations |
+| Microsoft.AspNetCore.Identity.EntityFrameworkCore | 10.0.16 | Accounts, 2FA, passkeys |
+| Microsoft.AspNetCore.OpenApi | 10.0.16 | API description in development |
+| Stripe.net | 53.2.0 | Checkout, webhooks, Customer Portal |
+| MailKit | 5.1.1 | SMTP email outside development |
+| System.Security.Cryptography.Pkcs | 10.0.16 | Pinned to replace a vulnerable version pulled in by SQL Server's client |
+
+**Tests — NuGet** (`tests/Testimonials.Api.Tests`): xunit.v3 3.2.2, xunit.runner.visualstudio 3.1.5,
+Microsoft.NET.Test.Sdk 18.0.1, Microsoft.AspNetCore.Mvc.Testing 10.0.16.
 
 **Client — npm** (`client/`)
-| Package | Version | Purpose | Status |
-|---|---|---|---|
-| react, react-dom | 19.3.1 | UI | ✅ |
-| vite, @vitejs/plugin-react | 8.4.0, 6.3.0 | Dev server and build | ✅ |
-| typescript | 7.0.2 | Types | ✅ |
-| oxlint | 1.96.0 | Linting | ✅ |
-| react-router | latest | Routing | ⏳ U0 |
-| @tanstack/react-query | latest | Fetching and caching API data | ⏳ U0 |
-| tailwindcss, @tailwindcss/vite | latest | Styling, responsive layout, themes | ⏳ U0 |
-| qrcode.react | latest | QR code when enabling 2FA | ⏳ U1 |
-| recharts | latest | Dashboard time chart | ⏳ U6 |
+| Package | Version | Purpose |
+|---|---|---|
+| react, react-dom | 19.3 | UI |
+| react-router | 8.5 | Routing |
+| @tanstack/react-query | 5.108 | Fetching and caching API data |
+| tailwindcss, @tailwindcss/vite | 4.3 | Styling and themes |
+| qrcode.react | 4.2 | QR code when enabling 2FA |
+| recharts, react-is | 3.11.3, 19.3 | Dashboard chart; `react-is` is required by recharts |
+| vite, typescript, oxlint | 8.4, 7.0, 1.96 | Build, types, linting |
+
+**Browser checks — npm** (`e2e/`): @playwright/test 1.66.0, @playwright/mcp 0.0.87.
 
 **Built in — no package needed**
 | Need | Provided by |
 |---|---|
-| Passkeys (FR-1.4) | ASP.NET Core Identity on .NET 10 + the browser's WebAuthn API; needs the newer Identity schema and a migration (U1) |
+| Passkeys (FR-1.4) | ASP.NET Core Identity on .NET 10 + the browser's WebAuthn API |
 | Rate limiting (FR-3.8) | ASP.NET Core rate limiting middleware |
-| Photo upload checks (FR-3.4) | File type (magic bytes) and size checks in code; ImageSharp avoided because of its licence |
+| Photo upload checks (FR-3.4) | File type (first bytes) and size checks in code; ImageSharp avoided because of its licence |
 | Carousel and masonry (FR-5.1) | CSS and a little TypeScript |
-| Embed loader (FR-5.4) | Plain JavaScript file served by the API |
+| Embed loader (FR-5.4) | Plain JavaScript file, `client/public/embed.js` |
 
-**Tools**
-| Tool | Version | Purpose | Status |
-|---|---|---|---|
-| .NET SDK | 10.0.401 | Build and run the API | ✅ |
-| Node.js | 22.22.3 | Client tooling (OpenSpec needs ≥ 22.20) | ✅ |
-| SQL Server LocalDB | MSSQLLocalDB | Development database | ✅ |
-| dotnet-ef | 10.0.8 → update to 10.0.12 | Migrations CLI | ✅ (update in U0) |
-| OpenSpec CLI (`@fission-ai/openspec`) | 2.2.0 | Spec-driven workflow | ✅ |
-| Playwright MCP server | latest | Browser checks and screenshots during verification | ⏳ U0 |
-| Stripe CLI | latest | Forward webhooks to localhost (`stripe listen`) | ⏳ U7 |
+**Tools:** .NET SDK 10 or newer, Node.js 22.20+, SQL Server LocalDB, `dotnet-ef` 10.0.16 (pinned in `dotnet-tools.json`),
+OpenSpec CLI 2.2.0, and the Stripe CLI for trying payments locally.
 
-**Assets:** a funny animated GIF the project is allowed to bundle (FR-3.6), added in U3.
+**Assets:** the thank-you GIF (FR-3.6) was drawn for this project, so there are no rights to clear.
 
 ---
 
