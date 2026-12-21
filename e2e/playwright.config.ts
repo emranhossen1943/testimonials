@@ -28,7 +28,7 @@ export default defineConfig({
         ASPNETCORE_ENVIRONMENT: 'Development',
         ASPNETCORE_URLS: api,
         ConnectionStrings__Default:
-          `Server=(localdb)\\MSSQLLocalDB;Database=Testimonials_E2E${offset || ''};Trusted_Connection=True;MultipleActiveResultSets=true`,
+          `Server=(localdb)\\MSSQLLocalDB;Database=Testimonials_E2E${offset || ''};Trusted_Connection=True`,
         App__BaseUrl: client,
         Uploads__Path: '../../artifacts/e2e-uploads',
         RateLimits__EmailsPerMinute: '1000',
