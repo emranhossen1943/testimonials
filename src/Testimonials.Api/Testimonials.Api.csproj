@@ -19,4 +19,13 @@
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
   </ItemGroup>
 
+  <!-- Publishing builds the client into wwwroot, so one app serves everything. Needs "npm install" in client first. -->
+  <Target Name="PublishClient" AfterTargets="ComputeFilesToPublish">
+    <Exec WorkingDirectory="../../client" Command="npm run build" />
+    <ItemGroup>
+      <ClientFile Include="../../client/dist/**/*" />
+      <ResolvedFileToPublish Include="@(ClientFile->'%(FullPath)')" RelativePath="wwwroot/%(ClientFile.RecursiveDir)%(ClientFile.Filename)%(ClientFile.Extension)" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+
 </Project>
