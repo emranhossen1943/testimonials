@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "node",
+      "args": ["e2e/node_modules/@playwright/mcp/cli.js", "--browser", "chrome", "--isolated", "--output-dir", "artifacts/playwright"]
+    }
+  }
+}

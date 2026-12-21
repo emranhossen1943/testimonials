@@ -1,0 +1,14 @@
+{
+  "name": "e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "npm --prefix ../client run build && playwright test",
+    "check": "tsc -p ."
+  },
+  "devDependencies": {
+    "@playwright/mcp": "0.0.87",
+    "@playwright/test": "1.66.0",
+    "@types/node": "26.6.11"
+  }
+}
