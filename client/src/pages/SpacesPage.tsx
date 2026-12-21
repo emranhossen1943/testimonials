@@ -32,6 +32,7 @@ export function SpacesPage() {
             <a className="mt-1 text-sm break-all text-brand underline" href={publicLink(space.slug)} target="_blank" rel="noreferrer">/s/{space.slug}</a>
             <div className="mt-4 flex flex-wrap gap-x-5">
               <Link className="inline-flex min-h-11 items-center font-semibold text-brand hover:underline" to={`/spaces/${space.id}/edit`} aria-label={`Edit ${space.title}`}>Edit</Link>
+              <Link className="inline-flex min-h-11 items-center font-semibold text-brand hover:underline" to={`/spaces/${space.id}/embed`} aria-label={`Embed ${space.title}`}>Embed</Link>
             </div>
           </li>
         ))}
